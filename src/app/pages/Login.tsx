@@ -86,7 +86,7 @@ export function Login() {
           <p className="text-gray-500 mb-8">
             Don't have an account?{" "}
             <Link
-              to="/"
+              to="/signup"
               className="text-orange-600 hover:text-pink-600 transition-colors"
             >
               Get started

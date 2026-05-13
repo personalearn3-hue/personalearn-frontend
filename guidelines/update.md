@@ -1,5 +1,148 @@
 # PersonaLEARN Frontend — Project Documentation
 
+---
+
+## Frontend Progress Tracker
+
+> Check off each activity as you complete it. Grouped by milestone in delivery order.
+
+### Milestone 1 — UI Planning & Setup `Due: Apr 10`
+- [x] Design system defined — colours, typography scale, spacing
+- [x] shadcn/ui component library set up
+- [ ] Routing architecture planned for all 4 roles (Student, Teacher, Parent, School Admin)
+- [ ] Wireframes created for every screen
+
+---
+
+### Milestone 2 — Auth Screens `Due: May 5`
+- [x] Login screen (`Login.tsx`)
+- [x] Registration / Signup screen (`Signup.tsx`)
+- [ ] Role selector on Registration screen (Student / Teacher / Parent / School Admin)
+- [ ] Forgot Password screen
+- [ ] Email Verification screen
+- [ ] Zod + React Hook Form validation on all auth screens
+- [ ] Loading states, error banners, field-level validation messages on all auth screens
+
+---
+
+### Milestone 3 — Onboarding & Preferences Screens `Due: May 9`
+- [ ] Step 1 — Welcome screen
+- [ ] Step 2 — Learning style selector (Visual / Auditory / Reading / Kinaesthetic)
+- [ ] Step 3 — Pace preference (Slow / Medium / Fast)
+- [ ] Step 4 — Media preference (Video / Text / Quiz-first)
+- [ ] Step 5 — Role-specific setup screen
+- [ ] Animated progress stepper component
+- [ ] Back / Next navigation between steps
+
+---
+
+### Milestone 4 — Student Dashboard Screens `Due: May 18`
+- [ ] Home / Overview screen (enrolled courses, progress summary cards)
+- [ ] Course Catalogue screen (grid/list toggle, search, filter by subject)
+- [ ] Course Detail screen (module list with locked/unlocked states, enrol CTA)
+- [ ] Module Viewer screen (avatar video player, transcript toggle, prev/next nav)
+- [ ] Quiz screen (question cards, multiple choice, timer, answer highlight)
+- [ ] Quiz Results & AI Feedback screen (score, wrong answer explanations, retry)
+- [ ] Progress & Achievements screen (completion %, badges, streak)
+- [ ] Chatbot Widget UI (text chat + voice toggle, message bubbles)
+- [ ] Reusable: video player component
+- [ ] Reusable: quiz card component
+- [ ] Reusable: progress bar component
+- [ ] Reusable: chatbot bubble component
+
+---
+
+### Milestone 5 — Teacher Dashboard Screens `Due: May 24`
+- [ ] Teacher home screen (class overview stats, recent student activity feed)
+- [ ] Curriculum upload screen (drag-and-drop uploader, subject/grade tagging, progress bar)
+- [ ] AI script review screen (micro-script cards with approve/edit/regenerate, diff view)
+- [ ] Module management screen (drag-and-drop reorder, publish/unpublish toggle, preview)
+- [ ] Avatar selection screen (prebuilt grid picker + custom avatar file upload)
+- [ ] Class management screen (student roster table, assign/remove courses, bulk actions)
+- [ ] Teacher analytics screen (per-student progress table, quiz score charts, completion rates)
+- [ ] Reusable: file uploader component
+- [ ] Reusable: script review card component
+- [ ] Reusable: analytics chart component
+
+---
+
+### Milestone 6 — Parent Dashboard Screens `Due: May 27`
+- [ ] Parent home screen (children overview cards with progress snapshot)
+- [ ] Child progress detail screen (modules completed, quiz scores timeline, time-on-platform)
+- [ ] Course visibility screen (courses assigned to child, module status)
+- [ ] Notification / report screen (weekly progress digest cards, alert banners)
+
+---
+
+### Milestone 7 — School Admin & Shared Screens `Due: May 31`
+- [ ] School admin home screen (all classes and teachers overview table)
+- [ ] School onboarding screen (institution name, logo upload, subscription plan)
+- [ ] Notification centre (shared across all roles, mark-as-read, filter by type)
+- [ ] Settings & profile screen (avatar upload, display name, password change, notification prefs)
+- [ ] 404 / error boundary screens
+- [ ] Global navigation components: collapsible sidebar per role, top nav with user menu, breadcrumbs
+
+---
+
+### Milestone 8 — Auth & Onboarding Integration `Due: Jun 4`
+- [ ] Wire Login to auth endpoints (JWT access + refresh tokens, secure cookie handling)
+- [ ] Wire Register to auth endpoints
+- [ ] Wire Forgot Password + Email Verification to auth endpoints
+- [ ] Connect onboarding wizard to learning preferences API
+- [ ] Role-based redirect on login (Student → student dashboard, Teacher → teacher dashboard, etc.)
+- [ ] Token refresh interceptor + logout flow
+
+---
+
+### Milestone 9 — Student Flow Integration `Due: Jun 9`
+- [ ] Course catalogue + detail wired to courses API (pagination, search/filter)
+- [ ] Module viewer wired to video/script streaming endpoints (signed S3 URLs)
+- [ ] Quiz screen wired to AI quiz generation + submission endpoints
+- [ ] AI feedback screen wired to explanation API
+- [ ] Chatbot widget wired to chatbot API (text streaming + voice)
+- [ ] Progress screen wired to progress tracking endpoints (live data, badge unlock logic)
+
+---
+
+### Milestone 10 — Teacher Flow Integration `Due: Jun 12`
+- [ ] Curriculum upload wired to S3 + curriculum parsing endpoint
+- [ ] AI script review wired to script generation API (approve/edit/regenerate)
+- [ ] Module management wired to publish/unpublish + reorder endpoints
+- [ ] Avatar selection wired to avatar API + S3 custom upload
+- [ ] Class management wired to roster + course-assignment endpoints
+
+---
+
+### Milestone 11 — Parent & Admin Integration `Due: Jun 14`
+- [ ] Parent dashboard wired to child progress + course visibility endpoints
+- [ ] School admin screens wired to institution + roster management APIs
+- [ ] Notification centre wired to notifications endpoint (real-time polling or WebSocket)
+- [ ] Settings/profile screen wired to user update + avatar upload APIs
+- [ ] Global error handling + loading skeleton states reviewed across all screens
+
+---
+
+### Milestone 12 — Testing `Due: Jun 19–28`
+- [ ] Full user flow testing for all 4 roles (end-to-end journeys)
+- [ ] Responsive testing: mobile (375px), tablet (768px), desktop (1280px+)
+- [ ] Accessibility audit (WCAG AA: keyboard nav, ARIA labels, colour contrast)
+- [ ] Performance audit (target <2s load for static screens)
+- [ ] Cross-browser checks (Chrome, Firefox, Safari, Edge)
+- [ ] UX polish (loading skeletons, empty states, micro-animations, transitions)
+- [ ] Bug fixes + regression tests after each fix
+- [ ] Final manual QA walkthrough as each role
+- [ ] Product owner sign-off
+
+---
+
+### Milestone 13 — Launch `Due: Jun 30`
+- [ ] Deploy frontend to production (Vercel / AWS)
+- [ ] Configure production env vars, CDN, and domain
+- [ ] Final smoke tests on live URL confirming all role flows work
+- [ ] Launch confirmation
+
+---
+
 ## Project Overview
 
 PersonaLEARN is an AI-powered personalized learning platform where users choose **who teaches them**, not just what they learn. The core concept is licensing real educators, creators, and cultural figures as **avatars** — AI representations of those people — so learners receive content delivered in a familiar or inspiring voice.
@@ -64,6 +207,7 @@ PersonaLEARN_frontend/
     │   ├── pages/
     │   │   ├── Root.tsx        # Layout shell (Header + Outlet + Footer), wraps RoleProvider
     │   │   ├── Login.tsx       # Standalone login page — username + password form
+    │   │   ├── Signup.tsx      # Standalone signup page — name, email, password form
     │   │   ├── Home.tsx        # Marketing homepage
     │   │   ├── Creators.tsx    # Creators & educators page
     │   │   ├── About.tsx       # About the platform
@@ -96,6 +240,7 @@ PersonaLEARN_frontend/
 | Path | Component | Layout | Description |
 |---|---|---|---|
 | `/login` | `Login` | Standalone (no Header/Footer) | Login page — username + password form |
+| `/signup` | `Signup` | Standalone (no Header/Footer) | Signup page — name, email, password form |
 | `/` | `Home` | Root | Marketing homepage |
 | `/creators` | `Creators` | Root | Creators & avatar licensing info |
 | `/about` | `About` | Root | About the platform |
@@ -170,7 +315,7 @@ Split panel:
 - Client-side empty-field validation before submit, inline error message.
 - Submit button shows "Signing in…" and disables while loading.
 - "Forgot password?" is a placeholder link (`#forgot`) — to be wired later.
-- "Get started" link routes to `/` (signup flow TBD).
+- "Get started" link routes to `/signup`.
 - Terms of Service and Privacy Policy links are placeholders.
 
 ### Auth integration (future)
@@ -291,3 +436,74 @@ npm run dev
 - **No auth-dependent UI on public pages** — anything that requires knowing who the user is belongs behind the `isLoggedIn` check.
 - **Auth routes are standalone** — pages like `/login` are registered as top-level routes outside `Root`, so they render without Header/Footer.
 - **Section anchor IDs** follow the canonical terminology: `id="avatars"` and `id="curriculum"`. Nav hash links must match these exactly.
+
+---
+
+## Feature: Dark Mode
+
+### How it works
+
+Dark mode is powered by [`next-themes`](https://github.com/pacocoursey/next-themes), which is already in the project dependencies. `ThemeProvider` wraps the app in `App.tsx` with `attribute="class"` — this adds or removes the `dark` class on the `<html>` element when the user toggles.
+
+Tailwind v4's `@custom-variant dark (&:is(.dark *))` in `theme.css` makes all `dark:` utility classes respond to that `<html class="dark">`. The `.dark` CSS variable overrides (background, foreground, card, etc.) are also already defined in `theme.css`.
+
+### Toggle
+
+A `ThemeToggle` component lives inside `Header.tsx`. It uses `useTheme` from `next-themes` and renders a `Moon` icon in light mode and a `Sun` icon in dark mode. It appears in both the desktop nav and the mobile header.
+
+### Files involved
+
+| File | Change |
+|---|---|
+| `src/app/App.tsx` | Wraps `RouterProvider` in `ThemeProvider` |
+| `src/app/components/Header.tsx` | `ThemeToggle` button + `dark:` classes on header elements |
+| `src/styles/theme.css` | `.dark` CSS variable overrides (pre-existing) |
+
+### Extending dark mode
+
+To add dark mode support to a component, add `dark:` Tailwind variants alongside the light-mode classes. Example:
+
+```tsx
+<div className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+```
+
+---
+
+## Feature: Signup Page
+
+### Route
+`/signup` — standalone, no Header or Footer.
+
+### Layout
+Same split-panel as the Login page:
+- **Left (desktop only):** Brand panel with animated gradient blobs and motivational copy. Hidden on mobile.
+- **Right:** Centered form on a white background, full-width on mobile.
+
+### Form fields
+| Field | Type | Notes |
+|---|---|---|
+| Full name | text | `autoComplete="name"` |
+| Email | email | `autoComplete="email"` |
+| Password | password / text | Toggle show/hide via Eye icon, `autoComplete="new-password"` |
+
+### Behaviour
+- Client-side empty-field validation before submit, inline error message.
+- Submit button shows "Creating account…" and disables while loading.
+- "Already have an account? Sign in" link routes to `/login`.
+- Terms of Service and Privacy Policy links are placeholders.
+- "Get Started" button in `Header.tsx` now routes to `/signup` via `Link`.
+
+### Auth integration (future)
+Replace the `handleSubmit` body in `Signup.tsx` with a real API call. On success:
+1. Create the user account and store the session/token.
+2. Set `isLoggedIn: true` in `RoleContext`.
+3. Redirect to role selection or onboarding flow.
+
+---
+
+## Progress Log
+
+### 2026-05-04
+- **Hero redesign** — stripped down to a single headline, one subtitle line, search bar, "Learn from" pills, and a social proof stats row. Removed the gradient background blobs and three overlapping text paragraphs.
+- **Dark mode** — wired up `next-themes` `ThemeProvider` in `App.tsx`; added `ThemeToggle` (Sun/Moon) to `Header.tsx` for both desktop and mobile; dark CSS variables were already defined in `theme.css`.
+- **Signup page** — created `Signup.tsx` with split-panel layout matching the Login page; registered `/signup` route in `routes.tsx`; wired the "Get Started" button in `Header.tsx` to navigate to `/signup`.

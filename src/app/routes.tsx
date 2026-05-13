@@ -5,10 +5,12 @@ import { Creators } from "./pages/Creators";
 import { About } from "./pages/About";
 import { NotFound } from "./pages/NotFound";
 import { Login } from "./pages/Login";
+import { Signup } from "./pages/Signup";
 
 export const router = createBrowserRouter([
   // Auth routes — standalone, no Header/Footer
   { path: "/login", Component: Login },
+  { path: "/signup", Component: Signup },
 
   // Main app routes — wrapped in Root layout
   {
