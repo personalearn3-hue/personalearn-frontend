@@ -1,4 +1,6 @@
 import { UserCircle, BookOpen, Sparkles, Play } from "lucide-react";
+import { Link } from "react-router";
+
 import { motion } from "motion/react";
 
 const steps = [
@@ -88,9 +90,11 @@ export function HowItWorks() {
         </div>
 
         <div className="text-center mt-16">
-          <button className="px-8 py-4 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-full hover:shadow-xl transition-all transform hover:-translate-y-1">
+          <Link 
+            to="/signup" 
+            className="inline-block px-8 py-4 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-full hover:shadow-xl transition-all transform hover:-translate-y-1">
             Get Started Now
-          </button>
+          </Link>
         </div>
       </div>
     </section>

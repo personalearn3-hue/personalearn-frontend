@@ -6,6 +6,14 @@
 
 > Check off each activity as you complete it. Grouped by milestone in delivery order.
 
+> **⚠️ Status as of 2026-05-18 — behind schedule.**
+> Original due dates below are kept for the record. Actual position:
+> - **M1 (UI Planning)** — partial: design system + shadcn done; routing & wireframes outstanding.
+> - **M2 (Auth Screens)** — nearly complete: Login, Signup, Forgot Password, and Email Verification built, all with Zod + React Hook Form validation, loading states, and field-level errors. Only the role selector on Signup remains.
+> - **M3 (Onboarding)** — not started (was due May 9).
+> - **M4 (Student Dashboard)** — not started (was due today).
+> Recovery focus: finish the M2 role selector, then M1 wireframes.
+
 ### Milestone 1 — UI Planning & Setup `Due: Apr 10`
 - [x] Design system defined — colours, typography scale, spacing
 - [x] shadcn/ui component library set up
@@ -18,10 +26,10 @@
 - [x] Login screen (`Login.tsx`)
 - [x] Registration / Signup screen (`Signup.tsx`)
 - [ ] Role selector on Registration screen (Student / Teacher / Parent / School Admin)
-- [ ] Forgot Password screen
-- [ ] Email Verification screen
-- [ ] Zod + React Hook Form validation on all auth screens
-- [ ] Loading states, error banners, field-level validation messages on all auth screens
+- [x] Forgot Password screen
+- [x] Email Verification screen
+- [x] Zod + React Hook Form validation on all auth screens
+- [x] Loading states, error banners, field-level validation messages on all auth screens
 
 ---
 
@@ -502,6 +510,13 @@ Replace the `handleSubmit` body in `Signup.tsx` with a real API call. On success
 ---
 
 ## Progress Log
+
+### 2026-05-18
+- **Repo cleanup** — removed a stale duplicate `personalearn/` directory (an older snapshot with its own `.git`, missing the Signup page).
+- **Forgot Password screen** — created `ForgotPassword.tsx` at `/forgot-password`; email entry with a "check your email" success state and resend option. Login's "Forgot password?" link now routes here.
+- **Email Verification screen** — created `VerifyEmail.tsx` at `/verify-email`; 6-digit OTP entry (shadcn `input-otp`), 30s resend cooldown, and a verified success state. Signup redirects here after account creation.
+- **Validation migration** — added `zod` + `@hookform/resolvers`; introduced `src/app/lib/auth.ts` as the single source of truth for auth form schemas. Login and Signup retrofitted to React Hook Form + Zod with field-level error messages. Signup name field split into first/last name.
+- **Link fixes** — corrected `HowItWorks.tsx` and `About.tsx` "Get Started" CTAs to use React Router `Link` instead of the Lucide `Link` icon.
 
 ### 2026-05-04
 - **Hero redesign** — stripped down to a single headline, one subtitle line, search bar, "Learn from" pills, and a social proof stats row. Removed the gradient background blobs and three overlapping text paragraphs.

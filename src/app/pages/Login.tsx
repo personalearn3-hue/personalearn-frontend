@@ -1,28 +1,42 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { motion } from "motion/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { loginSchema, type LoginValues } from "../lib/auth";
 
 export function Login() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    mode: "onTouched",
+  });
 
-    if (!username.trim() || !password.trim()) {
-      setError("Please enter your username and password.");
-      return;
+  async function onSubmit(_values: LoginValues) {
+    setFormError("");
+
+    // TODO: Replace with real auth call. On success: store token,
+    // set isLoggedIn in RoleContext, redirect to role dashboard.
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    } catch {
+      setFormError("Something went wrong. Please try again.");
     }
-
-    // TODO: Replace with real auth call
-    setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 1500);
   }
+
+  const fieldClass = (hasError: boolean) =>
+    `w-full px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:ring-2 outline-none transition-all text-gray-900 placeholder:text-gray-400 ${
+      hasError
+        ? "border-red-300 focus:border-red-400 focus:ring-red-100"
+        : "border-gray-200 focus:border-orange-400 focus:ring-orange-100"
+    }`;
 
   return (
     <div className="min-h-screen flex">
@@ -93,7 +107,7 @@ export function Login() {
             </Link>
           </p>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
             {/* Username */}
             <div>
               <label htmlFor="username" className="block text-sm text-gray-700 mb-1.5">
@@ -103,11 +117,14 @@ export function Login() {
                 id="username"
                 type="text"
                 autoComplete="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter your username"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-gray-900 placeholder:text-gray-400"
+                aria-invalid={!!errors.username}
+                {...register("username")}
+                className={fieldClass(!!errors.username)}
               />
+              {errors.username && (
+                <p className="mt-1.5 text-sm text-red-500">{errors.username.message}</p>
+              )}
             </div>
 
             {/* Password */}
@@ -116,22 +133,22 @@ export function Login() {
                 <label htmlFor="password" className="block text-sm text-gray-700">
                   Password
                 </label>
-                <a
-                  href="#forgot"
+                <Link
+                  to="/forgot-password"
                   className="text-sm text-orange-600 hover:text-pink-600 transition-colors"
                 >
                   Forgot password?
-                </a>
+                </Link>
               </div>
               <div className="relative">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-gray-900 placeholder:text-gray-400"
+                  aria-invalid={!!errors.password}
+                  {...register("password")}
+                  className={`${fieldClass(!!errors.password)} pr-12`}
                 />
                 <button
                   type="button"
@@ -142,22 +159,25 @@ export function Login() {
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
+              {errors.password && (
+                <p className="mt-1.5 text-sm text-red-500">{errors.password.message}</p>
+              )}
             </div>
 
-            {/* Error message */}
-            {error && (
+            {/* Form-level error */}
+            {formError && (
               <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-2.5">
-                {error}
+                {formError}
               </p>
             )}
 
             {/* Submit */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isSubmitting}
               className="w-full py-3.5 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-xl hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none mt-2"
             >
-              {isLoading ? "Signing in…" : "Sign in"}
+              {isSubmitting ? "Signing in…" : "Sign in"}
             </button>
           </form>
 

@@ -1,29 +1,45 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { motion } from "motion/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { signupSchema, type SignupValues } from "../lib/auth";
 
 export function Signup() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupValues>({
+    resolver: zodResolver(signupSchema),
+    mode: "onTouched",
+  });
 
-    if (!name.trim() || !email.trim() || !password.trim()) {
-      setError("Please fill in all fields.");
-      return;
+  async function onSubmit(values: SignupValues) {
+    setFormError("");
+
+    // TODO: Replace with real signup call. On success: create account,
+    // store token, set isLoggedIn in RoleContext.
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      // After signup, send the user to verify their email address.
+      navigate("/verify-email", { state: { email: values.email } });
+    } catch {
+      setFormError("Something went wrong. Please try again.");
     }
-
-    // TODO: Replace with real signup call
-    setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 1500);
   }
+
+  const fieldClass = (hasError: boolean) =>
+    `w-full px-4 py-3 rounded-xl border bg-gray-50 dark:bg-gray-900 focus:bg-white dark:focus:bg-gray-800 focus:ring-2 outline-none transition-all text-gray-900 dark:text-white placeholder:text-gray-400 ${
+      hasError
+        ? "border-red-300 dark:border-red-500/60 focus:border-red-400 focus:ring-red-100"
+        : "border-gray-200 dark:border-gray-700 focus:border-orange-400 focus:ring-orange-100"
+    }`;
 
   return (
     <div className="min-h-screen flex">
@@ -90,21 +106,43 @@ export function Signup() {
             </Link>
           </p>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            {/* Full name */}
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+            {/* First name */}
             <div>
-              <label htmlFor="name" className="block text-sm text-gray-700 dark:text-gray-300 mb-1.5">
-                Full name
+              <label htmlFor="firstName" className="block text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                First name
               </label>
               <input
-                id="name"
+                id="firstName"
                 type="text"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your full name"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:bg-white dark:focus:bg-gray-800 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-gray-900 dark:text-white placeholder:text-gray-400"
+                autoComplete="given-name"
+                placeholder="Enter your first name"
+                aria-invalid={!!errors.firstName}
+                {...register("firstName")}
+                className={fieldClass(!!errors.firstName)}
               />
+              {errors.firstName && (
+                <p className="mt-1.5 text-sm text-red-500">{errors.firstName.message}</p>
+              )}
+            </div>
+
+            {/* Last name */}
+            <div>
+              <label htmlFor="lastName" className="block text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                Last name
+              </label>
+              <input
+                id="lastName"
+                type="text"
+                autoComplete="family-name"
+                placeholder="Enter your last name"
+                aria-invalid={!!errors.lastName}
+                {...register("lastName")}
+                className={fieldClass(!!errors.lastName)}
+              />
+              {errors.lastName && (
+                <p className="mt-1.5 text-sm text-red-500">{errors.lastName.message}</p>
+              )}
             </div>
 
             {/* Email */}
@@ -116,11 +154,14 @@ export function Signup() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:bg-white dark:focus:bg-gray-800 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-gray-900 dark:text-white placeholder:text-gray-400"
+                aria-invalid={!!errors.email}
+                {...register("email")}
+                className={fieldClass(!!errors.email)}
               />
+              {errors.email && (
+                <p className="mt-1.5 text-sm text-red-500">{errors.email.message}</p>
+              )}
             </div>
 
             {/* Password */}
@@ -133,10 +174,10 @@ export function Signup() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create a password"
-                  className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:bg-white dark:focus:bg-gray-800 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-gray-900 dark:text-white placeholder:text-gray-400"
+                  aria-invalid={!!errors.password}
+                  {...register("password")}
+                  className={`${fieldClass(!!errors.password)} pr-12`}
                 />
                 <button
                   type="button"
@@ -147,22 +188,29 @@ export function Signup() {
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
+              {errors.password ? (
+                <p className="mt-1.5 text-sm text-red-500">{errors.password.message}</p>
+              ) : (
+                <p className="mt-1.5 text-xs text-gray-400">
+                  At least 8 characters, including a number.
+                </p>
+              )}
             </div>
 
-            {/* Error */}
-            {error && (
+            {/* Form-level error */}
+            {formError && (
               <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-2.5">
-                {error}
+                {formError}
               </p>
             )}
 
             {/* Submit */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isSubmitting}
               className="w-full py-3.5 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-xl hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none mt-2"
             >
-              {isLoading ? "Creating account…" : "Create account"}
+              {isSubmitting ? "Creating account…" : "Create account"}
             </button>
           </form>
 
