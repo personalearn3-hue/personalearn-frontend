@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Target, Users, Lightbulb, Heart, Globe, Sparkles } from "lucide-react";
+import { Link } from "react-router";
 import { AboutResources } from "../components/AboutResources";
 
 export function About() {
@@ -255,9 +256,11 @@ export function About() {
             <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
               Experience education that's personalized to you - not just what you learn, but who teaches you.
             </p>
-            <button className="px-10 py-5 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-full hover:shadow-2xl transition-all transform hover:-translate-y-1 text-lg">
+            <Link 
+              to="/signup"
+              className="inline-block px-10 py-5 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-full hover:shadow-2xl transition-all transform hover:-translate-y-1 text-lg">
               Get Started Today
-            </button>
+            </Link>
           </motion.div>
         </div>
       </section>

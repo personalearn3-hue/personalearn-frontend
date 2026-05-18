@@ -6,11 +6,15 @@ import { About } from "./pages/About";
 import { NotFound } from "./pages/NotFound";
 import { Login } from "./pages/Login";
 import { Signup } from "./pages/Signup";
+import { ForgotPassword } from "./pages/ForgotPassword";
+import { VerifyEmail } from "./pages/VerifyEmail";
 
 export const router = createBrowserRouter([
   // Auth routes — standalone, no Header/Footer
   { path: "/login", Component: Login },
   { path: "/signup", Component: Signup },
+  { path: "/forgot-password", Component: ForgotPassword },
+  { path: "/verify-email", Component: VerifyEmail },
 
   // Main app routes — wrapped in Root layout
   {
