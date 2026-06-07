@@ -6,26 +6,26 @@
 
 > Check off each activity as you complete it. Grouped by milestone in delivery order.
 
-> **⚠️ Status as of 2026-05-18 — behind schedule.**
-> Original due dates below are kept for the record. Actual position:
-> - **M1 (UI Planning)** — partial: design system + shadcn done; routing & wireframes outstanding.
-> - **M2 (Auth Screens)** — nearly complete: Login, Signup, Forgot Password, and Email Verification built, all with Zod + React Hook Form validation, loading states, and field-level errors. Only the role selector on Signup remains.
-> - **M3 (Onboarding)** — not started (was due May 9).
-> - **M4 (Student Dashboard)** — not started (was due today).
-> Recovery focus: finish the M2 role selector, then M1 wireframes.
+> **Status as of 2026-05-31 — recovery sprint complete: M1–M5 landed in one pass.**
+> - **M1 (UI Planning)** — done in code: routing for all roles + dashboard shell in place. Wireframes still outstanding as a separate design artefact.
+> - **M2 (Auth Screens)** — complete. Role selector added to Signup with 5 roles (Student / Teacher / Parent / Admin / Creator).
+> - **M3 (Onboarding)** — complete. 5-step wizard with animated stepper, role-aware step 5, back/next nav. Verify-email now routes here.
+> - **M4 (Student Dashboard)** — scaffolded. All 8 screens + 4 reusables wired with mock data from `lib/mockData.ts`. Polish (animations, empty states, micro-interactions) pending.
+> - **M5 (Teacher Dashboard)** — scaffolded. All 7 screens + 3 reusables wired with mock data. Polish pending.
+> Next: polish dashboards, build M6 (Parent) + M7 (Admin) screens, then M8 API integration.
 
 ### Milestone 1 — UI Planning & Setup `Due: Apr 10`
 - [x] Design system defined — colours, typography scale, spacing
 - [x] shadcn/ui component library set up
-- [ ] Routing architecture planned for all 4 roles (Student, Teacher, Parent, School Admin)
-- [ ] Wireframes created for every screen
+- [x] Routing architecture planned for all 4 roles (Student, Teacher, Parent, School Admin)
+- [ ] Wireframes created for every screen *(design deliverable; code-level structure is in place via dashboard layouts)*
 
 ---
 
 ### Milestone 2 — Auth Screens `Due: May 5`
 - [x] Login screen (`Login.tsx`)
 - [x] Registration / Signup screen (`Signup.tsx`)
-- [ ] Role selector on Registration screen (Student / Teacher / Parent / School Admin)
+- [x] Role selector on Registration screen (Student / Teacher / Parent / School Admin / Creator)
 - [x] Forgot Password screen
 - [x] Email Verification screen
 - [x] Zod + React Hook Form validation on all auth screens
@@ -34,43 +34,43 @@
 ---
 
 ### Milestone 3 — Onboarding & Preferences Screens `Due: May 9`
-- [ ] Step 1 — Welcome screen
-- [ ] Step 2 — Learning style selector (Visual / Auditory / Reading / Kinaesthetic)
-- [ ] Step 3 — Pace preference (Slow / Medium / Fast)
-- [ ] Step 4 — Media preference (Video / Text / Quiz-first)
-- [ ] Step 5 — Role-specific setup screen
-- [ ] Animated progress stepper component
-- [ ] Back / Next navigation between steps
+- [x] Step 1 — Welcome screen
+- [x] Step 2 — Learning style selector (Visual / Auditory / Reading / Kinaesthetic)
+- [x] Step 3 — Pace preference (Slow / Medium / Fast)
+- [x] Step 4 — Media preference (Video / Text / Quiz-first)
+- [x] Step 5 — Role-specific setup screen
+- [x] Animated progress stepper component
+- [x] Back / Next navigation between steps
 
 ---
 
 ### Milestone 4 — Student Dashboard Screens `Due: May 18`
-- [ ] Home / Overview screen (enrolled courses, progress summary cards)
-- [ ] Course Catalogue screen (grid/list toggle, search, filter by subject)
-- [ ] Course Detail screen (module list with locked/unlocked states, enrol CTA)
-- [ ] Module Viewer screen (avatar video player, transcript toggle, prev/next nav)
-- [ ] Quiz screen (question cards, multiple choice, timer, answer highlight)
-- [ ] Quiz Results & AI Feedback screen (score, wrong answer explanations, retry)
-- [ ] Progress & Achievements screen (completion %, badges, streak)
-- [ ] Chatbot Widget UI (text chat + voice toggle, message bubbles)
-- [ ] Reusable: video player component
-- [ ] Reusable: quiz card component
-- [ ] Reusable: progress bar component
-- [ ] Reusable: chatbot bubble component
+- [x] Home / Overview screen (enrolled courses, progress summary cards)
+- [x] Course Catalogue screen (grid/list toggle, search, filter by subject)
+- [x] Course Detail screen (module list with locked/unlocked states, enrol CTA)
+- [x] Module Viewer screen (avatar video player, transcript toggle, prev/next nav)
+- [x] Quiz screen (question cards, multiple choice, timer, answer highlight)
+- [x] Quiz Results & AI Feedback screen (score, wrong answer explanations, retry)
+- [x] Progress & Achievements screen (completion %, badges, streak)
+- [x] Chatbot Widget UI (text chat + voice toggle, message bubbles)
+- [x] Reusable: video player component
+- [x] Reusable: quiz card component
+- [x] Reusable: progress bar component
+- [x] Reusable: chatbot bubble component
 
 ---
 
 ### Milestone 5 — Teacher Dashboard Screens `Due: May 24`
-- [ ] Teacher home screen (class overview stats, recent student activity feed)
-- [ ] Curriculum upload screen (drag-and-drop uploader, subject/grade tagging, progress bar)
-- [ ] AI script review screen (micro-script cards with approve/edit/regenerate, diff view)
-- [ ] Module management screen (drag-and-drop reorder, publish/unpublish toggle, preview)
-- [ ] Avatar selection screen (prebuilt grid picker + custom avatar file upload)
-- [ ] Class management screen (student roster table, assign/remove courses, bulk actions)
-- [ ] Teacher analytics screen (per-student progress table, quiz score charts, completion rates)
-- [ ] Reusable: file uploader component
-- [ ] Reusable: script review card component
-- [ ] Reusable: analytics chart component
+- [x] Teacher home screen (class overview stats, recent student activity feed)
+- [x] Curriculum upload screen (drag-and-drop uploader, subject/grade tagging, progress bar)
+- [x] AI script review screen (micro-script cards with approve/edit/regenerate, diff view)
+- [x] Module management screen (drag-and-drop reorder, publish/unpublish toggle, preview)
+- [x] Avatar selection screen (prebuilt grid picker + custom avatar file upload)
+- [x] Class management screen (student roster table, assign/remove courses, bulk actions)
+- [x] Teacher analytics screen (per-student progress table, quiz score charts, completion rates)
+- [x] Reusable: file uploader component
+- [x] Reusable: script review card component
+- [x] Reusable: analytics chart component
 
 ---
 
@@ -197,43 +197,94 @@ These are the canonical terms used across the product. Use them consistently in 
 ```
 PersonaLEARN_frontend/
 ├── index.html                  # Vite entry point (created locally)
-├── vite.config.ts              # Vite config — React + Tailwind plugins, @ alias → src/, Docker server settings
+├── vite.config.ts              # Vite config — React + Tailwind plugins, @ alias → src/
 ├── package.json
 ├── pnpm-workspace.yaml
-├── Dockerfile                  # Node 20 Alpine container definition
-├── docker-compose.yml          # Dev container — mounts src/, isolates node_modules
-├── .dockerignore               # Excludes node_modules and .git from Docker build
 ├── guidelines/
-│   └── PersonaLEARN-Docs.md    # This file
+│   └── update.md               # This file
 └── src/
     ├── main.tsx                # React root mount (created locally)
     ├── app/
     │   ├── App.tsx             # RouterProvider wrapper
-    │   ├── routes.tsx          # Route definitions
+    │   ├── routes.tsx          # Route definitions (auth, onboarding, 4 dashboards, marketing)
     │   ├── context/
-    │   │   └── RoleContext.tsx # Role state — active role, available roles, mock session
+    │   │   ├── RoleContext.tsx        # Role state — active role, available roles, mock session
+    │   │   └── OnboardingContext.tsx  # Wizard state — style, pace, media, role + initialState seed
+    │   ├── lib/
+    │   │   ├── auth.ts                # Zod schemas (login, signup w/ role enum, forgot, verify)
+    │   │   └── mockData.ts            # Mock courses / quiz / badges / children / avatars (M9-11 will replace)
     │   ├── pages/
-    │   │   ├── Root.tsx        # Layout shell (Header + Outlet + Footer), wraps RoleProvider
-    │   │   ├── Login.tsx       # Standalone login page — username + password form
-    │   │   ├── Signup.tsx      # Standalone signup page — name, email, password form
-    │   │   ├── Home.tsx        # Marketing homepage
-    │   │   ├── Creators.tsx    # Creators & educators page
-    │   │   ├── About.tsx       # About the platform
-    │   │   └── NotFound.tsx    # 404 fallback
+    │   │   ├── Root.tsx               # Marketing layout shell (Header + Outlet + Footer)
+    │   │   ├── Login.tsx              # /login — split-panel, RHF + Zod
+    │   │   ├── Signup.tsx              # /signup — split-panel + 5-role card grid
+    │   │   ├── ForgotPassword.tsx     # /forgot-password
+    │   │   ├── VerifyEmail.tsx        # /verify-email — 6-digit OTP, success CTA → /onboarding
+    │   │   ├── Home.tsx               # Marketing homepage
+    │   │   ├── Creators.tsx           # Creators & educators page
+    │   │   ├── About.tsx              # About the platform
+    │   │   ├── NotFound.tsx           # 404 fallback
+    │   │   ├── onboarding/            # M3 wizard
+    │   │   │   ├── OnboardingLayout.tsx    # Stepper bar + animated step transitions
+    │   │   │   ├── OnboardingNav.tsx       # Back / Next button row
+    │   │   │   ├── Welcome.tsx             # Step 1
+    │   │   │   ├── LearningStyle.tsx       # Step 2
+    │   │   │   ├── Pace.tsx                # Step 3
+    │   │   │   ├── Media.tsx               # Step 4
+    │   │   │   └── RoleStep.tsx            # Step 5 — role-aware fields + dashboard handoff
+    │   │   ├── student/               # M4 dashboard
+    │   │   │   ├── StudentLayout.tsx
+    │   │   │   ├── StudentHome.tsx
+    │   │   │   ├── Catalogue.tsx
+    │   │   │   ├── MyCourses.tsx
+    │   │   │   ├── CourseDetail.tsx
+    │   │   │   ├── ModuleViewer.tsx
+    │   │   │   ├── Quiz.tsx
+    │   │   │   ├── QuizResults.tsx
+    │   │   │   ├── Progress.tsx
+    │   │   │   ├── Chat.tsx
+    │   │   │   └── AvatarStore.tsx
+    │   │   ├── teacher/               # M5 dashboard
+    │   │   │   ├── TeacherLayout.tsx
+    │   │   │   ├── TeacherHome.tsx
+    │   │   │   ├── Upload.tsx
+    │   │   │   ├── Scripts.tsx
+    │   │   │   ├── Modules.tsx
+    │   │   │   ├── Avatars.tsx
+    │   │   │   ├── Classes.tsx
+    │   │   │   └── Analytics.tsx
+    │   │   ├── parent/                # M6 scaffold
+    │   │   │   ├── ParentLayout.tsx
+    │   │   │   ├── ParentHome.tsx
+    │   │   │   └── Placeholder.tsx
+    │   │   └── admin/                 # M7 scaffold
+    │   │       ├── AdminLayout.tsx
+    │   │       └── AdminHome.tsx
     │   └── components/
-    │       ├── Header.tsx           # Fixed top nav — active link indicator, role switcher, mobile menu
-    │       ├── Footer.tsx           # Footer with links and social icons
-    │       ├── RoleSwitcher.tsx     # Role toggle pill (logged-in users only)
-    │       ├── HeroSection.tsx      # Full-screen hero with image carousel
-    │       ├── HowItWorks.tsx       # 4-step onboarding explainer — first section after hero
-    │       ├── PersonaShowcase.tsx  # Avatar Store — horizontal scroll of avatar cards (id="avatars")
-    │       ├── TrendingCourses.tsx  # Curriculum Store — filterable grid of topics (id="curriculum")
-    │       ├── LearningFormats.tsx  # Video / Podcast / Slides / Documents formats
-    │       ├── UserTypeSelection.tsx # "Who Are You?" — Student, Teacher, Parent, Admin, Creator
-    │       ├── Testimonials.tsx     # Stats + learner quotes
-    │       ├── FAQSection.tsx       # Accordion FAQ
-    │       ├── AboutResources.tsx   # Mission statement + resource links
-    │       └── LicensingSection.tsx # Creator monetization / avatar licensing CTA
+    │       ├── Header.tsx             # Marketing top nav — active link indicator, role switcher, mobile menu
+    │       ├── Footer.tsx             # Marketing footer
+    │       ├── RoleSwitcher.tsx       # Role toggle pill (logged-in users only)
+    │       ├── HeroSection.tsx
+    │       ├── HowItWorks.tsx
+    │       ├── PersonaShowcase.tsx    # Avatar Store — horizontal scroll (id="avatars")
+    │       ├── TrendingCourses.tsx    # Curriculum Store — filterable grid (id="curriculum")
+    │       ├── LearningFormats.tsx
+    │       ├── UserTypeSelection.tsx
+    │       ├── Testimonials.tsx
+    │       ├── FAQSection.tsx
+    │       ├── AboutResources.tsx
+    │       ├── LicensingSection.tsx
+    │       ├── dashboard/             # Shared shell across all 4 dashboards
+    │       │   ├── DashboardLayout.tsx     # Sidebar + top nav + mobile drawer
+    │       │   └── PageHeader.tsx          # Title + subtitle + actions slot
+    │       ├── student/               # M4 reusables
+    │       │   ├── VideoPlayer.tsx         # Avatar video with transcript toggle
+    │       │   ├── QuizCard.tsx            # Multiple-choice card with reveal state
+    │       │   ├── ProgressBar.tsx
+    │       │   └── ChatBubble.tsx          # Chat message (avatar / user)
+    │       └── teacher/               # M5 reusables
+    │           ├── FileUploader.tsx        # Drag-and-drop with mock progress
+    │           ├── ScriptReviewCard.tsx    # Approve / edit / regenerate / diff
+    │           └── AnalyticsChart.tsx      # Recharts line + bar wrapper
     └── styles/
         ├── index.css           # Imports fonts, tailwind, theme
         ├── fonts.css
@@ -245,16 +296,65 @@ PersonaLEARN_frontend/
 
 ## Routing
 
-| Path | Component | Layout | Description |
-|---|---|---|---|
-| `/login` | `Login` | Standalone (no Header/Footer) | Login page — username + password form |
-| `/signup` | `Signup` | Standalone (no Header/Footer) | Signup page — name, email, password form |
-| `/` | `Home` | Root | Marketing homepage |
-| `/creators` | `Creators` | Root | Creators & avatar licensing info |
-| `/about` | `About` | Root | About the platform |
-| `*` | `NotFound` | Root | 404 catch-all |
+Routes are grouped by layout. Each group has its own shell — marketing routes get the marketing chrome (Header + Footer), auth/onboarding render standalone, and each dashboard sits under its own `DashboardLayout` wrapper.
 
-Routes under `Root` get the persistent `Header`, `Footer`, and `RoleProvider`. Auth routes (e.g. `/login`) sit outside `Root` and render standalone — full-page layouts with no nav chrome.
+**Auth (standalone, no chrome)**
+| Path | Component | Notes |
+|---|---|---|
+| `/login` | `Login` | Username + password, RHF + Zod |
+| `/signup` | `Signup` | First/last name, email, password, **role grid (5 options)** — passes role through to verify-email |
+| `/forgot-password` | `ForgotPassword` | Email entry → success state |
+| `/verify-email` | `VerifyEmail` | 6-digit OTP, 30s resend cooldown; success CTA → `/onboarding` |
+
+**Onboarding (standalone, with stepper)**
+| Path | Component | Notes |
+|---|---|---|
+| `/onboarding` | `OnboardingWelcome` | Index of the wizard |
+| `/onboarding/style` | `OnboardingLearningStyle` | Visual / Auditory / Reading / Kinaesthetic |
+| `/onboarding/pace` | `OnboardingPace` | Slow / Medium / Fast |
+| `/onboarding/media` | `OnboardingMedia` | Video / Text / Quiz first |
+| `/onboarding/role` | `OnboardingRoleStep` | Role-specific fields, then redirect to role's dashboard |
+
+All onboarding routes share `OnboardingLayout` (motion progress bar + stepper). The layout seeds `OnboardingContext` from `location.state.role` on first mount so the role survives the verify-email → onboarding hop.
+
+**Student dashboard** (M4 — under `StudentLayout`)
+| Path | Component |
+|---|---|
+| `/student` | `StudentHome` |
+| `/student/catalogue` | `StudentCatalogue` (grid/list, search, subject filter) |
+| `/student/courses` | `StudentMyCourses` |
+| `/student/courses/:courseId` | `StudentCourseDetail` |
+| `/student/courses/:courseId/modules/:moduleId` | `StudentModuleViewer` |
+| `/student/quiz/:courseId` | `StudentQuiz` (timer + state) |
+| `/student/quiz/results` | `StudentQuizResults` (AI feedback) |
+| `/student/progress` | `StudentProgress` (badges + streak) |
+| `/student/chat` | `StudentChat` (text + voice toggle, mock replies) |
+| `/student/avatars` | `StudentAvatarStore` |
+
+**Teacher dashboard** (M5 — under `TeacherLayout`)
+| Path | Component |
+|---|---|
+| `/teacher` | `TeacherHome` |
+| `/teacher/upload` | `TeacherUpload` (drag-and-drop) |
+| `/teacher/scripts` | `TeacherScripts` (approve/edit/regenerate cards) |
+| `/teacher/modules` | `TeacherModules` (drag-to-reorder, publish toggle) |
+| `/teacher/avatars` | `TeacherAvatars` |
+| `/teacher/classes` | `TeacherClasses` (roster, bulk select) |
+| `/teacher/analytics` | `TeacherAnalytics` (Recharts) |
+
+**Parent / Admin** — scaffolds only; full screens land in M6 / M7. `/parent` shows a children-overview, all other parent routes render `ParentPlaceholder`. `/admin` renders `AdminHome` for every sub-route.
+
+**Marketing (under `Root` — gets Header/Footer/RoleProvider)**
+| Path | Component |
+|---|---|
+| `/` | `Home` |
+| `/creators` | `Creators` |
+| `/about` | `About` |
+| `*` | `NotFound` |
+
+### Route ordering
+
+`/student/quiz/results` is registered **before** `/student/quiz/:courseId` so React Router doesn't treat `results` as a `:courseId` param. If you add another static segment under a `:param` route, put it first.
 
 ---
 
@@ -316,21 +416,42 @@ Split panel:
 ### Form fields
 | Field | Type | Notes |
 |---|---|---|
-| Username | text | `autoComplete="username"` |
+| Role | radio grid | 5 options (Student / Teacher / Parent / Admin / Creator). Required. Demo-mode only — see below. |
+| Email | email | `autoComplete="email"` |
 | Password | password / text | Toggle show/hide via Eye icon |
 
+### Demo mode (current behaviour)
+
+Until real auth lands in M8, Login runs a hardcoded credential check:
+
+```ts
+// lib/auth.ts
+export const DEMO_CREDENTIALS = {
+  email: "personalearn3@gmail.com",
+  password: "word3pass",
+} as const;
+```
+
+The form shows a visible orange notice card with these credentials. On submit:
+1. If email + password match `DEMO_CREDENTIALS`, the user is routed straight to `ROLE_DESTINATIONS[values.role]` (`/student`, `/teacher`, `/parent`, `/admin`; Creator routes to `/teacher` for now).
+2. If they don't match, a "those credentials don't match the demo account" error renders.
+
+The role picker on Login is a **demo-mode affordance** so a single account can view any dashboard. Real auth derives the role from the account itself.
+
+**To remove demo mode later**: delete `DEMO_CREDENTIALS` from `lib/auth.ts`, drop the `role` field from `loginSchema`, remove the role picker + orange notice from `Login.tsx`, and replace the `if (emailMatches && passwordMatches)` block with the real auth call.
+
 ### Behaviour
-- Client-side empty-field validation before submit, inline error message.
+- Field-level errors render under each input via `errors.<field>.message`.
 - Submit button shows "Signing in…" and disables while loading.
-- "Forgot password?" is a placeholder link (`#forgot`) — to be wired later.
+- "Forgot password?" routes to `/forgot-password`.
 - "Get started" link routes to `/signup`.
 - Terms of Service and Privacy Policy links are placeholders.
 
 ### Auth integration (future)
-Replace the `handleSubmit` body in `Login.tsx` with a real API call. On success:
+Replace the demo block in `Login.tsx`'s `onSubmit` with a real API call. On success:
 1. Store the session/token.
 2. Set `isLoggedIn: true` in `RoleContext` (or replace the mock with real session data).
-3. Redirect the user to their role-appropriate dashboard.
+3. Redirect to the role-appropriate dashboard (`ROLE_DESTINATIONS` stays useful).
 
 ---
 
@@ -387,45 +508,6 @@ To preview the logged-in header locally, flip `isLoggedIn: true` in the mock ses
 
 ## Local Development
 
-### Why Docker?
-
-The project lives inside an OneDrive-synced folder. OneDrive tries to sync every file in `node_modules` (tens of thousands of tiny files), which causes read failures and cloud sync errors that prevent Vite from bundling the app. Docker solves this by running Node and installing `node_modules` **inside a container** — OneDrive never touches them. It also makes the project portable: anyone can clone the repo and run it with a single command, no local Node install needed.
-
-### Docker Setup (recommended)
-
-Three files were added to support this:
-
-| File | Purpose |
-|---|---|
-| `Dockerfile` | Defines the container — uses Node 20 Alpine, installs deps inside the image, exposes port 5173 |
-| `docker-compose.yml` | Orchestrates the container — mounts your local `src/` for hot reload, but keeps `node_modules` isolated inside the container so OneDrive never interferes |
-| `.dockerignore` | Prevents the local `node_modules` and `.git` from being copied into the Docker build context |
-
-`vite.config.ts` was also updated with a `server` block: `host: true` exposes Vite outside the container, and `usePolling: true` enables hot reload on Windows (Docker volume mounts can't use native file watchers).
-
-### Starting the app with Docker
-
-Make sure Docker Desktop is running, then:
-
-```bash
-# First time (or after changing package.json) — builds the image and starts
-docker compose up --build
-
-# Every time after that
-docker compose up
-
-# Stop the container
-docker compose down
-```
-
-Open `http://localhost:5173` in your browser.
-
-> **Note:** If you add or remove a package from `package.json`, re-run `docker compose up --build` so the image reinstalls dependencies.
-
-### Running without Docker (fallback)
-
-If Docker is unavailable, you can still run locally — but `node_modules` must be outside OneDrive or the OneDrive sync must be paused:
-
 ```bash
 npm install
 npm run dev
@@ -433,6 +515,8 @@ npm run dev
 ```
 
 `index.html` and `src/main.tsx` are local-only bootstrapping files (not part of the original Figma export). They mount the React app into `#root`.
+
+> **OneDrive caveat:** the project lives inside an OneDrive-synced folder, which can fight with `node_modules` (tens of thousands of small files trigger cloud-sync errors that break Vite bundling). If `npm install` or `npm run dev` misbehaves, pause OneDrive sync for the project folder, or relocate the repo outside OneDrive.
 
 ---
 
@@ -490,26 +574,150 @@ Same split-panel as the Login page:
 ### Form fields
 | Field | Type | Notes |
 |---|---|---|
-| Full name | text | `autoComplete="name"` |
+| Role | radio grid | 5 options (Student / Teacher / Parent / Admin / Creator). 2-col mobile, 3-col desktop. Required. |
+| First name | text | `autoComplete="given-name"` |
+| Last name | text | `autoComplete="family-name"` |
 | Email | email | `autoComplete="email"` |
 | Password | password / text | Toggle show/hide via Eye icon, `autoComplete="new-password"` |
 
+### Role selector
+
+The role selector is a `<fieldset>` of 5 cards. Each card is a `<label>` wrapping an `sr-only` native radio (`{...register("role")}`), so `register()` handles state and keyboard navigation works natively (arrow keys move between radios in the group).
+
+Visual selection is driven by Tailwind's `peer-checked:` utilities, plus a `watch("role")` to surface a helper sentence under the grid describing the active role. Role IDs match `RoleId` in `RoleContext.tsx` — there's no parallel type. The whitelist of which roles appear on signup lives in `SIGNUP_ROLE_IDS` in `lib/auth.ts`.
+
+### Validation
+
+Schema lives in `lib/auth.ts` as `signupSchema` — paired with React Hook Form via `@hookform/resolvers`. All rules including the role enum:
+
+```ts
+export const SIGNUP_ROLE_IDS = ["Student", "Teacher", "Parent", "Admin", "Creator"] as const;
+
+export const signupSchema = z.object({
+  role: z.enum(SIGNUP_ROLE_IDS, {
+    errorMap: () => ({ message: "Please choose a role to continue." }),
+  }),
+  firstName: z.string().trim().min(2, "Please enter your first name."),
+  lastName: z.string().trim().min(2, "Please enter your last name."),
+  email: z.string().trim().min(1, "Email is required.").email("Enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters.").regex(/[0-9]/, "Password must contain at least one number."),
+});
+```
+
+`SignupValues` is `z.infer<typeof signupSchema>` — the role is typed as the union of role IDs, not `string`.
+
 ### Behaviour
-- Client-side empty-field validation before submit, inline error message.
+- Field-level errors render under each input via `errors.<field>.message`.
 - Submit button shows "Creating account…" and disables while loading.
 - "Already have an account? Sign in" link routes to `/login`.
 - Terms of Service and Privacy Policy links are placeholders.
-- "Get Started" button in `Header.tsx` now routes to `/signup` via `Link`.
+- "Get Started" button in `Header.tsx` routes to `/signup` via `Link`.
+- On success the user is sent to `/verify-email` with `{ email, role }` in router state.
 
 ### Auth integration (future)
 Replace the `handleSubmit` body in `Signup.tsx` with a real API call. On success:
 1. Create the user account and store the session/token.
 2. Set `isLoggedIn: true` in `RoleContext`.
-3. Redirect to role selection or onboarding flow.
+3. Continue navigating to `/verify-email` with the same router state. After verification, `VerifyEmail` already hands off to `/onboarding` with the role attached.
+
+---
+
+## Feature: Onboarding Wizard (M3)
+
+### Route
+`/onboarding` — standalone, no marketing chrome. Stepper-driven 5-step flow.
+
+### Layout
+A motion-driven progress bar plus a 5-label step row across the top. Each step page mounts inside `OnboardingLayout`'s `<Outlet />` and gets a per-step fade-in via `motion.div` keyed on `location.pathname`.
+
+### State
+
+`OnboardingContext` holds the full wizard state in a single `useState`:
+
+```ts
+interface OnboardingState {
+  role: SignupRoleId | null;
+  learningStyle: LearningStyle | null;   // Visual | Auditory | Reading | Kinaesthetic
+  pace: Pace | null;                     // Slow | Medium | Fast
+  media: MediaPreference | null;         // Video | Text | Quiz
+  // role-specific
+  gradeLevel?: string; subjectFocus?: string;
+  childName?: string; schoolName?: string; expertise?: string;
+}
+```
+
+The provider accepts an `initialState` prop. `OnboardingLayout` reads `location.state.role` on first mount (via a `useRef` so it doesn't re-seed on re-renders) and forwards it as `initialState={{ role }}`. This is how the role chosen at signup survives the verify-email → onboarding navigation.
+
+### Steps
+1. **Welcome** (`/onboarding`) — three info cards explaining what's next.
+2. **Learning style** (`/onboarding/style`) — 2-col card grid: Visual / Auditory / Reading / Kinaesthetic. "Next" disabled until a choice is made.
+3. **Pace** (`/onboarding/pace`) — vertical stack of three options with description copy.
+4. **Media** (`/onboarding/media`) — 3-col grid: Video / Text / Quiz first.
+5. **Role-specific** (`/onboarding/role`) — fields adapt to `state.role`:
+   - **Student**: grade level + subject focus
+   - **Teacher**: subjects taught + school
+   - **Parent**: child's name + grade level
+   - **Admin**: school name
+   - **Creator**: area of expertise
+
+   "Open my dashboard" CTA routes to the role-appropriate dashboard (Creators currently land in the teacher dashboard).
+
+### Integration (future — M8)
+
+Replace the `handleFinish` body in `RoleStep.tsx` with a POST to the learning preferences API. On success, navigate to the role dashboard exactly as today.
+
+---
+
+## Feature: Dashboard Shell
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `components/dashboard/DashboardLayout.tsx` | Sidebar + top nav + mobile drawer. Takes `role`, `navItems`, optional `userName`. |
+| `components/dashboard/PageHeader.tsx` | Reusable page header with title / subtitle / actions slot. |
+| `pages/{student,teacher,parent,admin}/<Role>Layout.tsx` | Thin wrappers that pass per-role nav items into `DashboardLayout`. |
+
+### Behaviour
+- Desktop: persistent 256px sidebar with the role badge at the top (gradient pill from `ROLE_CONFIGS`), nav items below, "Back to home" link at the bottom.
+- Mobile (< lg): sidebar collapses to a hamburger drawer.
+- Top nav has search (md+), notification bell, role-coloured avatar pill, and a sign-out button that routes to `/login`.
+- Active nav item uses `bg-orange-50 / text-orange-700` (light) or `bg-orange-500/10 / text-orange-300` (dark).
+
+Per-role nav items live inside each `<Role>Layout.tsx` — easy to update without touching the shell.
+
+---
+
+## Mock data (M4 + M5 scaffolds)
+
+`lib/mockData.ts` is the single source of truth for everything the dashboards read while we wait on the backend (M9–M11). Exports:
+
+| Export | Type | Used by |
+|---|---|---|
+| `COURSES` | `Course[]` | Student home, catalogue, my courses, course detail, progress |
+| `SAMPLE_QUIZ` | `QuizQuestion[]` | Student quiz + results |
+| `BADGES` | `Badge[]` | Student progress |
+| `CHILDREN` | `ChildOverview[]` | Parent home |
+| `AVATARS` | `AvatarOption[]` | Student avatar store, teacher avatar selection |
+
+When wiring real APIs, replace each consumer's `import { COURSES } from "../../lib/mockData"` with a fetch hook — keep the same shape and the screens won't need restructuring.
 
 ---
 
 ## Progress Log
+
+### 2026-05-31 (later)
+- **Demo mode added to Login** — Single shared credential pair (`personalearn3@gmail.com` / `word3pass`) exported from `lib/auth.ts` as `DEMO_CREDENTIALS`. Login form now shows the credentials in a visible orange notice, includes a 5-option role picker, and routes straight to the chosen dashboard on match. Lets clients demo any role without going through signup → verify-email.
+- **Verify-email demo hint** — Added a small orange notice clarifying that any 6 digits accepts (no real email is sent yet). The Zod check still validates length + digits.
+- **Docker fully removed** — Dropped `Dockerfile`, `docker-compose.yml`, Docker server settings in `vite.config.ts`, and the `# Docker` block in `.gitignore`. Local dev is now plain `npm install && npm run dev`.
+
+### 2026-05-31
+- **M2 finished** — Role selector added to Signup as a 5-option card grid (2-col mobile, 3-col desktop). Schema in `lib/auth.ts` now exposes `SIGNUP_ROLE_IDS` + `SignupRoleId` and the form requires a role before submit. Sign-up navigation now passes the chosen role through to verify-email and onboarding.
+- **M1 routing landed** — `routes.tsx` now mounts dashboard route trees under `/student`, `/teacher`, `/parent`, `/admin`. A shared `DashboardLayout` (sidebar + top nav + role-coloured avatar) sits under `components/dashboard/`; each role exports a thin layout wrapper with its own nav items.
+- **M3 onboarding wizard built** — Standalone `OnboardingLayout` under `/onboarding` with an animated motion progress bar. Five steps (Welcome → Style → Pace → Media → Role) backed by a new `OnboardingContext` that seeds the chosen role from verify-email's nav state. `VerifyEmail` "Continue" CTA now routes to `/onboarding` instead of back to login.
+- **M4 student dashboard scaffolded** — 8 screens (Home, Catalogue, MyCourses, CourseDetail, ModuleViewer, Quiz, QuizResults, Progress, Chat, AvatarStore) wired up with mock data from new `lib/mockData.ts`. New reusables: `VideoPlayer`, `QuizCard`, `ProgressBar`, `ChatBubble` (all under `components/student/`).
+- **M5 teacher dashboard scaffolded** — 7 screens (Home, Upload, Scripts, Modules, Avatars, Classes, Analytics). New reusables: `FileUploader` (drag-and-drop with progress), `ScriptReviewCard` (approve / edit / regenerate / diff), `AnalyticsChart` (Recharts line + bar). Analytics charts use Recharts, which is already in the deps.
+- **Parent + Admin shells** — minimal placeholder pages so the routes don't 404 ahead of M6 / M7.
 
 ### 2026-05-18
 - **Repo cleanup** — removed a stale duplicate `personalearn/` directory (an older snapshot with its own `.git`, missing the Signup page).

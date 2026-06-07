@@ -4,7 +4,16 @@ import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
-import { signupSchema, type SignupValues } from "../lib/auth";
+import { signupSchema, SIGNUP_ROLE_IDS, type SignupValues } from "../lib/auth";
+import { ROLE_CONFIGS } from "../context/RoleContext";
+
+const ROLE_DESCRIPTIONS: Record<(typeof SIGNUP_ROLE_IDS)[number], string> = {
+  Student: "I want to learn from avatars",
+  Teacher: "I deliver lessons to students",
+  Parent: "I'm tracking my child's progress",
+  Admin: "I run a school or institution",
+  Creator: "I license my avatar to learners",
+};
 
 export function Signup() {
   const navigate = useNavigate();
@@ -14,11 +23,14 @@ export function Signup() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
     mode: "onTouched",
   });
+
+  const selectedRole = watch("role");
 
   async function onSubmit(values: SignupValues) {
     setFormError("");
@@ -27,8 +39,9 @@ export function Signup() {
     // store token, set isLoggedIn in RoleContext.
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      // After signup, send the user to verify their email address.
-      navigate("/verify-email", { state: { email: values.email } });
+      navigate("/verify-email", {
+        state: { email: values.email, role: values.role },
+      });
     } catch {
       setFormError("Something went wrong. Please try again.");
     }
@@ -107,6 +120,61 @@ export function Signup() {
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+            {/* Role selector */}
+            <fieldset>
+              <legend className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                I am a…
+              </legend>
+              <div
+                className="grid grid-cols-2 md:grid-cols-3 gap-2.5"
+                aria-invalid={!!errors.role}
+              >
+                {SIGNUP_ROLE_IDS.map((roleId) => {
+                  const config = ROLE_CONFIGS[roleId];
+                  const Icon = config.Icon;
+                  const isSelected = selectedRole === roleId;
+                  return (
+                    <label
+                      key={roleId}
+                      className="relative cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        value={roleId}
+                        {...register("role")}
+                        className="sr-only peer"
+                      />
+                      <div
+                        className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 transition-all
+                          peer-focus-visible:ring-2 peer-focus-visible:ring-orange-400 peer-focus-visible:border-orange-400
+                          ${
+                            isSelected
+                              ? "border-orange-500 bg-orange-50 dark:bg-orange-500/10 dark:border-orange-400"
+                              : "border-gray-200 dark:border-gray-700 hover:border-orange-300 dark:hover:border-orange-500/60 bg-gray-50 dark:bg-gray-900"
+                          }`}
+                      >
+                        <span
+                          className={`flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br text-white ${config.gradient}`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                          {config.label}
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+              {errors.role ? (
+                <p className="mt-2 text-sm text-red-500">{errors.role.message}</p>
+              ) : selectedRole ? (
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  {ROLE_DESCRIPTIONS[selectedRole]}
+                </p>
+              ) : null}
+            </fieldset>
+
             {/* First name */}
             <div>
               <label htmlFor="firstName" className="block text-sm text-gray-700 dark:text-gray-300 mb-1.5">

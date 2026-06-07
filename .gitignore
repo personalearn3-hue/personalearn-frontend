@@ -44,8 +44,5 @@ desktop.ini
 *.sln
 *.sw?
 
-# Docker
-.dockerignore
-
 # Coverage
 coverage/

@@ -11,7 +11,9 @@ const RESEND_COOLDOWN = 30; // seconds
 
 export function VerifyEmail() {
   const location = useLocation();
-  const email = (location.state as { email?: string } | null)?.email ?? "your email";
+  const navState = location.state as { email?: string; role?: string } | null;
+  const email = navState?.email ?? "your email";
+  const role = navState?.role;
 
   const [formError, setFormError] = useState("");
   const [verified, setVerified] = useState(false);
@@ -105,12 +107,12 @@ export function VerifyEmail() {
               <p className="text-gray-500 mb-8">
                 You're all set. Let's personalize how you learn.
               </p>
-              {/* TODO: point at the onboarding wizard once Milestone 3 lands. */}
               <Link
-                to="/login"
+                to="/onboarding"
+                state={role ? { role } : undefined}
                 className="block w-full py-3.5 bg-gradient-to-r from-orange-600 to-pink-600 text-white rounded-xl hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all text-center"
               >
-                Continue
+                Continue to onboarding
               </Link>
             </div>
           ) : (
@@ -120,11 +122,16 @@ export function VerifyEmail() {
                 <MailOpen className="h-8 w-8 text-orange-600" />
               </div>
               <h2 className="text-3xl mb-2 text-gray-900">Verify your email</h2>
-              <p className="text-gray-500 mb-8">
+              <p className="text-gray-500 mb-6">
                 We sent a 6-digit code to{" "}
                 <span className="font-medium text-gray-700">{email}</span>. Enter it
                 below to confirm your account.
               </p>
+
+              {/* DEMO MODE notice — remove once real email codes are sent (M8). */}
+              <div className="mb-8 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900">
+                <span className="font-medium">Demo mode:</span> we don't send a real email yet — enter any 6 digits (e.g. <span className="font-mono">123456</span>) to continue.
+              </div>
 
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
                 <div>
