@@ -3,8 +3,8 @@ import { Building2, Check, ImagePlus } from "lucide-react";
 import { PageHeader } from "../../components/dashboard/PageHeader";
 
 const PLANS = [
-  { id: "starter", name: "Starter", price: "₦0", per: "free", blurb: "Up to 50 students, 2 teachers.", highlight: false },
-  { id: "school", name: "School", price: "₦120k", per: "/term", blurb: "Up to 500 students, unlimited teachers, analytics.", highlight: true },
+  { id: "starter", name: "Starter", price: "$0", per: "free", blurb: "Up to 50 students, 2 teachers.", highlight: false },
+  { id: "school", name: "School", price: "$99", per: "/term", blurb: "Up to 500 students, unlimited teachers, analytics.", highlight: true },
   { id: "district", name: "District", price: "Custom", per: "", blurb: "Multi-school, SSO, dedicated support.", highlight: false },
 ] as const;
 

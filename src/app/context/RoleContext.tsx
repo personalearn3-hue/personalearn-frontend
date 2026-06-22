@@ -45,13 +45,12 @@ export const ROLE_CONFIGS: Record<RoleId, RoleConfig> = {
 };
 
 // Each role's dashboard home. Single source of truth — Login and onboarding import this.
-// Creator shares the teacher dashboard until a dedicated creator dashboard ships.
 export const ROLE_DESTINATIONS: Record<RoleId, string> = {
   Student: "/student",
   Teacher: "/teacher",
   Parent: "/parent",
   Admin: "/admin",
-  Creator: "/teacher",
+  Creator: "/creator", // paused — lands on its own "coming soon" dashboard for now
 };
 
 // ── Session ───────────────────────────────────────────────────────────────────

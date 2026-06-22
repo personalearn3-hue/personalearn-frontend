@@ -46,3 +46,6 @@ desktop.ini
 
 # Coverage
 coverage/
+
+# Project guidelines (local only)
+guidelines/

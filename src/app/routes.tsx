@@ -51,6 +51,10 @@ import { AdminLayout } from "./pages/admin/AdminLayout";
 import { AdminHome } from "./pages/admin/AdminHome";
 import { SchoolOnboarding } from "./pages/admin/SchoolOnboarding";
 
+// Creator (paused — own placeholder dashboard)
+import { CreatorLayout } from "./pages/creator/CreatorLayout";
+import { CreatorHome } from "./pages/creator/CreatorHome";
+
 // Shared (M7)
 import { NotificationCenter } from "./components/dashboard/NotificationCenter";
 import { SettingsProfile } from "./components/dashboard/SettingsProfile";
@@ -144,6 +148,13 @@ export const router = createBrowserRouter([
       { path: "notifications", element: <NotificationCenter /> },
       { path: "settings", element: <SettingsProfile defaultName="Mrs Bello" /> },
     ],
+  },
+
+  // Creator dashboard (paused — placeholder, no longer reroutes to teacher)
+  {
+    path: "/creator",
+    Component: CreatorLayout,
+    children: [{ index: true, Component: CreatorHome }],
   },
 
   // Main marketing routes — wrapped in Root layout
