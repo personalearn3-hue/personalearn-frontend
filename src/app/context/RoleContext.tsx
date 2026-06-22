@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { useNavigate } from "react-router";
 import { GraduationCap, Users, Heart, Shield, Sparkles, type LucideIcon } from "lucide-react";
 
 export type RoleId = "Student" | "Teacher" | "Parent" | "Admin" | "Creator";
@@ -43,41 +44,116 @@ export const ROLE_CONFIGS: Record<RoleId, RoleConfig> = {
   },
 };
 
-// ── Mock session ──────────────────────────────────────────────────────────────
-// TODO: Replace with real auth once login is wired up.
-// - isLoggedIn drives whether the role switcher appears in the header at all.
-// - availableRoles comes from the user's account (chosen during sign-up).
-// - defaultRole is the role they were last active as.
-//
-// To preview the logged-in header locally, flip isLoggedIn to true.
-const MOCK_SESSION = {
-  isLoggedIn: false,
-  availableRoles: ["Teacher", "Parent", "Student"] as RoleId[],
-  defaultRole: "Teacher" as RoleId,
+// Each role's dashboard home. Single source of truth — Login and onboarding import this.
+// Creator shares the teacher dashboard until a dedicated creator dashboard ships.
+export const ROLE_DESTINATIONS: Record<RoleId, string> = {
+  Student: "/student",
+  Teacher: "/teacher",
+  Parent: "/parent",
+  Admin: "/admin",
+  Creator: "/teacher",
 };
+
+// ── Session ───────────────────────────────────────────────────────────────────
+// Persisted to localStorage so the active/available roles survive the full page
+// reloads that happen when navigating between the separate dashboard route trees.
+//
+// TODO (M8): `signIn` is currently called by the demo Login with a hardcoded role
+// set. Once real auth lands, populate `availableRoles` from the authenticated
+// user's account instead.
+const STORAGE_KEY = "personalearn.session";
+
+interface Session {
+  isLoggedIn: boolean;
+  availableRoles: RoleId[];
+  activeRole: RoleId | null;
+}
+
+const EMPTY_SESSION: Session = { isLoggedIn: false, availableRoles: [], activeRole: null };
+
+function loadSession(): Session {
+  if (typeof window === "undefined") return EMPTY_SESSION;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return EMPTY_SESSION;
+    return { ...EMPTY_SESSION, ...(JSON.parse(raw) as Partial<Session>) };
+  } catch {
+    return EMPTY_SESSION;
+  }
+}
+
+function saveSession(session: Session) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    /* ignore quota / private-mode write failures */
+  }
+}
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface RoleContextValue {
   isLoggedIn: boolean;
   activeRole: RoleId | null;
   availableRoles: RoleId[];
+  /** Establish a session (called on login). */
+  signIn: (roles: RoleId[], activeRole: RoleId) => void;
+  /** Clear the session (called on sign-out). */
+  signOut: () => void;
+  /** Set the active role without navigating — used by dashboards to stay in sync with the URL. */
   setActiveRole: (role: RoleId) => void;
+  /** Set the active role AND navigate to that role's dashboard — used by the role switcher. */
+  switchRole: (role: RoleId) => void;
 }
 
 const RoleContext = createContext<RoleContextValue | null>(null);
 
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const [activeRole, setActiveRole] = useState<RoleId | null>(
-    MOCK_SESSION.isLoggedIn ? MOCK_SESSION.defaultRole : null
+  const navigate = useNavigate();
+  const [session, setSession] = useState<Session>(loadSession);
+
+  const commit = useCallback((next: Session) => {
+    setSession(next);
+    saveSession(next);
+  }, []);
+
+  const signIn = useCallback(
+    (roles: RoleId[], activeRole: RoleId) => {
+      commit({ isLoggedIn: true, availableRoles: roles, activeRole });
+    },
+    [commit],
+  );
+
+  const signOut = useCallback(() => {
+    commit(EMPTY_SESSION);
+  }, [commit]);
+
+  const setActiveRole = useCallback((role: RoleId) => {
+    setSession((prev) => {
+      if (prev.activeRole === role) return prev;
+      const next = { ...prev, activeRole: role };
+      saveSession(next);
+      return next;
+    });
+  }, []);
+
+  const switchRole = useCallback(
+    (role: RoleId) => {
+      setActiveRole(role);
+      navigate(ROLE_DESTINATIONS[role]);
+    },
+    [setActiveRole, navigate],
   );
 
   return (
     <RoleContext.Provider
       value={{
-        isLoggedIn: MOCK_SESSION.isLoggedIn,
-        activeRole,
-        availableRoles: MOCK_SESSION.isLoggedIn ? MOCK_SESSION.availableRoles : [],
+        isLoggedIn: session.isLoggedIn,
+        activeRole: session.activeRole,
+        availableRoles: session.availableRoles,
+        signIn,
+        signOut,
         setActiveRole,
+        switchRole,
       }}
     >
       {children}

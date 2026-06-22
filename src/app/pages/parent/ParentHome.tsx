@@ -2,15 +2,38 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "../../components/dashboard/PageHeader";
 import { ProgressBar } from "../../components/student/ProgressBar";
-import { CHILDREN } from "../../lib/mockData";
+import { useChildren } from "../../lib/api/hooks";
 
 export function ParentHome() {
+  const { data: children, loading, error } = useChildren();
+
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-5xl mx-auto">
       <PageHeader title="Your children" subtitle="A quick view of each child's progress this week." />
 
+      {loading && (
+        <div className="grid sm:grid-cols-2 gap-4">
+          {[0, 1].map((i) => (
+            <div
+              key={i}
+              className="h-44 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 animate-pulse"
+            />
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <p className="text-sm text-red-600 dark:text-red-400">
+          Couldn't load your children right now. Please try again.
+        </p>
+      )}
+
+      {!loading && !error && children?.length === 0 && (
+        <p className="text-sm text-gray-500">No children are linked to your account yet.</p>
+      )}
+
       <div className="grid sm:grid-cols-2 gap-4">
-        {CHILDREN.map((c) => (
+        {children?.map((c) => (
           <Link
             key={c.id}
             to={`/parent/child/${c.id}`}

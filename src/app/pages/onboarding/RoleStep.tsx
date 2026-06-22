@@ -2,21 +2,14 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { CheckCircle2 } from "lucide-react";
 import { useOnboarding } from "../../context/OnboardingContext";
-import { ROLE_CONFIGS } from "../../context/RoleContext";
+import { ROLE_CONFIGS, ROLE_DESTINATIONS, useRole } from "../../context/RoleContext";
 import type { SignupRoleId } from "../../lib/auth";
 import { OnboardingNav } from "./OnboardingNav";
-
-const ROLE_DESTINATIONS: Record<SignupRoleId, string> = {
-  Student: "/student",
-  Teacher: "/teacher",
-  Parent: "/parent",
-  Admin: "/admin",
-  Creator: "/teacher", // Creators land in the teacher dashboard for now
-};
 
 export function OnboardingRoleStep() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { signIn } = useRole();
   const { state, update } = useOnboarding();
 
   // Pick up the role passed through from signup/verify-email if present
@@ -31,6 +24,9 @@ export function OnboardingRoleStep() {
 
   function handleFinish() {
     // TODO: Persist onboarding state to the prefs API once Milestone 8/9 lands.
+    // A freshly-onboarded user starts with their chosen role; multi-role accounts
+    // gain additional roles once real auth lands (M8).
+    signIn([role], role);
     navigate(ROLE_DESTINATIONS[role]);
   }
 

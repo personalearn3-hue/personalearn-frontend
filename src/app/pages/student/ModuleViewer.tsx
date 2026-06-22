@@ -2,11 +2,23 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { VideoPlayer } from "../../components/student/VideoPlayer";
 import { COURSES } from "../../lib/mockData";
+import { useSetAssistantTopic } from "../../context/AssistantContext";
+
+const MODULE_TITLE = "Worked examples";
 
 export function StudentModuleViewer() {
   const { courseId, moduleId } = useParams();
   const course = COURSES.find((c) => c.id === courseId) ?? COURSES[0];
   const moduleNum = parseInt(moduleId?.replace("m", "") ?? "1", 10);
+
+  // Tell the floating assistant what the student is currently studying.
+  useSetAssistantTopic({
+    courseId: course.id,
+    courseTitle: course.title,
+    subject: course.subject,
+    avatarName: course.avatar,
+    moduleTitle: `Module ${moduleNum}: ${MODULE_TITLE}`,
+  });
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-5xl mx-auto">

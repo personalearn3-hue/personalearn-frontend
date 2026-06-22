@@ -6,13 +6,17 @@
 
 > Check off each activity as you complete it. Grouped by milestone in delivery order.
 
-> **Status as of 2026-05-31 — recovery sprint complete: M1–M5 landed in one pass.**
+> **Status as of 2026-06-11 — M6 + M7 complete; all role dashboards now built.**
 > - **M1 (UI Planning)** — done in code: routing for all roles + dashboard shell in place. Wireframes still outstanding as a separate design artefact.
 > - **M2 (Auth Screens)** — complete. Role selector added to Signup with 5 roles (Student / Teacher / Parent / Admin / Creator).
 > - **M3 (Onboarding)** — complete. 5-step wizard with animated stepper, role-aware step 5, back/next nav. Verify-email now routes here.
-> - **M4 (Student Dashboard)** — scaffolded. All 8 screens + 4 reusables wired with mock data from `lib/mockData.ts`. Polish (animations, empty states, micro-interactions) pending.
+> - **M4 (Student Dashboard)** — scaffolded. All 8 screens + 4 reusables wired with mock data. Polish pending.
 > - **M5 (Teacher Dashboard)** — scaffolded. All 7 screens + 3 reusables wired with mock data. Polish pending.
-> Next: polish dashboards, build M6 (Parent) + M7 (Admin) screens, then M8 API integration.
+> - **M6 (Parent Dashboard)** — **DONE.** Children overview + child progress detail (charts), course visibility, and notifications/reports.
+> - **M7 (School Admin)** — **DONE.** Admin overview (classes + teachers tables), school onboarding, plus shared Notification centre + Settings/profile, a router error boundary, and a top-nav user menu.
+> - **Data seam (2026-06-10)** — `lib/api/` sits between the UI and data. Screens read through hooks (`useChildren`, `useClasses`, …); mock fixtures are referenced in exactly one file. Flipping to the real backend is a per-endpoint body swap, not a screen rewrite. See **Data layer** below.
+>
+> Next: M8 auth integration once the backend is live. M8–M11 (integration) remain blocked on the API. Remaining UI polish: migrate pre-seam student/teacher screens onto hooks; responsive/a11y pass (M12).
 
 ### Milestone 1 — UI Planning & Setup `Due: Apr 10`
 - [x] Design system defined — colours, typography scale, spacing
@@ -52,7 +56,7 @@
 - [x] Quiz screen (question cards, multiple choice, timer, answer highlight)
 - [x] Quiz Results & AI Feedback screen (score, wrong answer explanations, retry)
 - [x] Progress & Achievements screen (completion %, badges, streak)
-- [x] Chatbot Widget UI (text chat + voice toggle, message bubbles)
+- [x] Chatbot Widget UI (text chat + voice toggle, message bubbles) — now a **floating in-course assistant** (see Feature: In-course Assistant), not a standalone page
 - [x] Reusable: video player component
 - [x] Reusable: quiz card component
 - [x] Reusable: progress bar component
@@ -75,20 +79,20 @@
 ---
 
 ### Milestone 6 — Parent Dashboard Screens `Due: May 27`
-- [ ] Parent home screen (children overview cards with progress snapshot)
-- [ ] Child progress detail screen (modules completed, quiz scores timeline, time-on-platform)
-- [ ] Course visibility screen (courses assigned to child, module status)
-- [ ] Notification / report screen (weekly progress digest cards, alert banners)
+- [x] Parent home screen (children overview cards with progress snapshot)
+- [x] Child progress detail screen (modules completed, quiz scores timeline, time-on-platform)
+- [x] Course visibility screen (courses assigned to child, module status)
+- [x] Notification / report screen (weekly progress digest cards, alert banners) — uses shared `NotificationCenter`
 
 ---
 
 ### Milestone 7 — School Admin & Shared Screens `Due: May 31`
-- [ ] School admin home screen (all classes and teachers overview table)
-- [ ] School onboarding screen (institution name, logo upload, subscription plan)
-- [ ] Notification centre (shared across all roles, mark-as-read, filter by type)
-- [ ] Settings & profile screen (avatar upload, display name, password change, notification prefs)
-- [ ] 404 / error boundary screens
-- [ ] Global navigation components: collapsible sidebar per role, top nav with user menu, breadcrumbs
+- [x] School admin home screen (all classes and teachers overview table)
+- [x] School onboarding screen (institution name, logo upload, subscription plan)
+- [x] Notification centre (shared across all roles, mark-as-read, filter by type)
+- [x] Settings & profile screen (avatar upload, display name, password change, notification prefs)
+- [x] 404 / error boundary screens — `ErrorBoundary` wired as the router `ErrorBoundary` (catches 404s + render errors); marketing `*` still uses `NotFound`
+- [x] Global navigation components: collapsible sidebar per role (existing shell) + top nav with user menu dropdown *(breadcrumbs deferred — not needed at current nav depth)*
 
 ---
 
@@ -208,11 +212,17 @@ PersonaLEARN_frontend/
     │   ├── App.tsx             # RouterProvider wrapper
     │   ├── routes.tsx          # Route definitions (auth, onboarding, 4 dashboards, marketing)
     │   ├── context/
-    │   │   ├── RoleContext.tsx        # Role state — active role, available roles, mock session
-    │   │   └── OnboardingContext.tsx  # Wizard state — style, pace, media, role + initialState seed
+    │   │   ├── RoleContext.tsx        # Role state — active/available roles, localStorage session
+    │   │   ├── OnboardingContext.tsx  # Wizard state — style, pace, media, role + initialState seed
+    │   │   └── AssistantContext.tsx   # Current course/module topic for the in-course assistant
     │   ├── lib/
     │   │   ├── auth.ts                # Zod schemas (login, signup w/ role enum, forgot, verify)
-    │   │   └── mockData.ts            # Mock courses / quiz / badges / children / avatars (M9-11 will replace)
+    │   │   ├── assistant.ts           # In-course assistant mock replies + on-topic guardrail
+    │   │   ├── mockData.ts            # Mock fixtures only — courses / quiz / badges / children / avatars
+    │   │   └── api/                   # Data-access seam (UI ↔ data boundary)
+    │   │       ├── client.ts              # fetch wrapper, USE_MOCKS flag, mockResolve()
+    │   │       ├── resources.ts           # fetchCourses/fetchChild/… — only file importing mockData
+    │   │       └── hooks.ts               # useCourses/useChildren/… → { data, loading, error }
     │   ├── pages/
     │   │   ├── Root.tsx               # Marketing layout shell (Header + Outlet + Footer)
     │   │   ├── Login.tsx              # /login — split-panel, RHF + Zod
@@ -241,7 +251,6 @@ PersonaLEARN_frontend/
     │   │   │   ├── Quiz.tsx
     │   │   │   ├── QuizResults.tsx
     │   │   │   ├── Progress.tsx
-    │   │   │   ├── Chat.tsx
     │   │   │   └── AvatarStore.tsx
     │   │   ├── teacher/               # M5 dashboard
     │   │   │   ├── TeacherLayout.tsx
@@ -252,13 +261,16 @@ PersonaLEARN_frontend/
     │   │   │   ├── Avatars.tsx
     │   │   │   ├── Classes.tsx
     │   │   │   └── Analytics.tsx
-    │   │   ├── parent/                # M6 scaffold
+    │   │   ├── parent/                # M6 dashboard
     │   │   │   ├── ParentLayout.tsx
-    │   │   │   ├── ParentHome.tsx
-    │   │   │   └── Placeholder.tsx
-    │   │   └── admin/                 # M7 scaffold
-    │   │       ├── AdminLayout.tsx
-    │   │       └── AdminHome.tsx
+    │   │   │   ├── ParentHome.tsx          # Children overview
+    │   │   │   ├── ChildDetail.tsx         # Per-child progress + charts
+    │   │   │   └── CourseVisibility.tsx    # Assigned courses + module status
+    │   │   ├── admin/                 # M7 dashboard
+    │   │   │   ├── AdminLayout.tsx
+    │   │   │   ├── AdminHome.tsx           # Classes + teachers overview tables
+    │   │   │   └── SchoolOnboarding.tsx    # Institution profile + subscription plan
+    │   │   └── ErrorBoundary.tsx      # Router error element (404 + render errors)
     │   └── components/
     │       ├── Header.tsx             # Marketing top nav — active link indicator, role switcher, mobile menu
     │       ├── Footer.tsx             # Marketing footer
@@ -273,14 +285,18 @@ PersonaLEARN_frontend/
     │       ├── FAQSection.tsx
     │       ├── AboutResources.tsx
     │       ├── LicensingSection.tsx
-    │       ├── dashboard/             # Shared shell across all 4 dashboards
-    │       │   ├── DashboardLayout.tsx     # Sidebar + top nav + mobile drawer
-    │       │   └── PageHeader.tsx          # Title + subtitle + actions slot
+    │       ├── dashboard/             # Shared shell + screens across all dashboards
+    │       │   ├── DashboardLayout.tsx     # Sidebar + top nav (role switcher, user menu) + mobile drawer
+    │       │   ├── PageHeader.tsx          # Title + subtitle + actions slot
+    │       │   ├── NotificationCenter.tsx  # Shared notifications — filter + mark-as-read
+    │       │   └── SettingsProfile.tsx     # Shared settings — profile, password, notif prefs
     │       ├── student/               # M4 reusables
     │       │   ├── VideoPlayer.tsx         # Avatar video with transcript toggle
     │       │   ├── QuizCard.tsx            # Multiple-choice card with reveal state
     │       │   ├── ProgressBar.tsx
-    │       │   └── ChatBubble.tsx          # Chat message (avatar / user)
+    │       │   ├── ChatBubble.tsx          # Chat message (avatar / user)
+    │       │   └── assistant/
+    │       │       └── AssistantWidget.tsx # Floating in-course AI assistant (FAB + pop-up)
     │       └── teacher/               # M5 reusables
     │           ├── FileUploader.tsx        # Drag-and-drop with mock progress
     │           ├── ScriptReviewCard.tsx    # Approve / edit / regenerate / diff
@@ -328,8 +344,9 @@ All onboarding routes share `OnboardingLayout` (motion progress bar + stepper). 
 | `/student/quiz/:courseId` | `StudentQuiz` (timer + state) |
 | `/student/quiz/results` | `StudentQuizResults` (AI feedback) |
 | `/student/progress` | `StudentProgress` (badges + streak) |
-| `/student/chat` | `StudentChat` (text + voice toggle, mock replies) |
 | `/student/avatars` | `StudentAvatarStore` |
+
+> The in-course assistant is **not a route** — it's a floating widget mounted in `StudentLayout`, available on every student screen. See **Feature: In-course Assistant**.
 
 **Teacher dashboard** (M5 — under `TeacherLayout`)
 | Path | Component |
@@ -342,7 +359,24 @@ All onboarding routes share `OnboardingLayout` (motion progress bar + stepper). 
 | `/teacher/classes` | `TeacherClasses` (roster, bulk select) |
 | `/teacher/analytics` | `TeacherAnalytics` (Recharts) |
 
-**Parent / Admin** — scaffolds only; full screens land in M6 / M7. `/parent` shows a children-overview, all other parent routes render `ParentPlaceholder`. `/admin` renders `AdminHome` for every sub-route.
+**Parent dashboard** (M6 — under `ParentLayout`)
+| Path | Component |
+|---|---|
+| `/parent` | `ParentHome` (children overview cards) |
+| `/parent/child/:childId` | `ParentChildDetail` (stat cards + quiz/activity charts + courses) |
+| `/parent/courses` | `ParentCourseVisibility` (per-child assigned courses + module status) |
+| `/parent/notifications` | `NotificationCenter` (shared) |
+| `/parent/settings` | `SettingsProfile` (shared) |
+
+**School admin** (M7 — under `AdminLayout`)
+| Path | Component |
+|---|---|
+| `/admin` | `AdminHome` (classes + teachers tables, stat cards) |
+| `/admin/school` | `SchoolOnboarding` (institution + subscription plan) |
+| `/admin/notifications` | `NotificationCenter` (shared) |
+| `/admin/settings` | `SettingsProfile` (shared) |
+
+The whole tree sits under `SessionRoot`, which sets `ErrorBoundary` — render errors and unmatched dashboard paths fall through to the friendly error screen.
 
 **Marketing (under `Root` — gets Header/Footer/RoleProvider)**
 | Path | Component |
@@ -465,7 +499,11 @@ The Student role is always included — everyone is a learner at some level.
 
 ### Where it lives
 
-The switcher appears in the **Header**, replacing the Login/Get Started buttons when the user is authenticated. It is **not visible on the public marketing site** — it only renders post-login.
+The switcher appears in **two** places once authenticated:
+- **Marketing Header** — replaces the Login/Get Started buttons when logged in.
+- **Dashboard top nav** (`DashboardLayout`) — so you can switch roles from inside any dashboard without going back to the marketing site or logging out.
+
+Selecting a role **navigates to that role's dashboard** (`switchRole` → `ROLE_DESTINATIONS[role]`), so a parent who is also a student/creator flips context in one click.
 
 ### UI behaviour
 
@@ -479,30 +517,36 @@ The switcher appears in the **Header**, replacing the Login/Get Started buttons 
 
 | File | Purpose |
 |---|---|
-| `src/app/context/RoleContext.tsx` | Defines `RoleId`, `ROLE_CONFIGS`, `RoleProvider`, `useRole` hook |
-| `src/app/components/RoleSwitcher.tsx` | Pill + dropdown UI |
-| `src/app/pages/Root.tsx` | Wraps layout in `RoleProvider` |
+| `src/app/context/RoleContext.tsx` | `RoleId`, `ROLE_CONFIGS`, `ROLE_DESTINATIONS`, `RoleProvider` (localStorage-backed session), `useRole` |
+| `src/app/SessionRoot.tsx` | Pathless route element that wraps **every** route in `RoleProvider` |
+| `src/app/components/RoleSwitcher.tsx` | Pill + dropdown UI; calls `switchRole` (sets active role + navigates) |
+| `src/app/components/dashboard/DashboardLayout.tsx` | Renders `RoleSwitcher` in the top nav; syncs active role to the viewed dashboard; wires sign-out |
 | `src/app/components/Header.tsx` | Conditionally renders `RoleSwitcher` or Login/Get Started |
+| `src/app/pages/Login.tsx` | `signIn(...)` on demo login (demo account gets all 5 roles) |
+
+### Session model
+
+`RoleProvider` holds a `{ isLoggedIn, availableRoles, activeRole }` session persisted to
+`localStorage` under `personalearn.session`. Persistence matters because the dashboards live
+in **separate route trees** — moving between them triggers full reloads, and localStorage is
+what carries the active/available roles across that boundary. The provider is hoisted to the
+router root via `SessionRoot`, so the same session is shared by the marketing site and all
+dashboards (and the provider can use `useNavigate`).
+
+Context API:
+- `signIn(roles, activeRole)` — establish a session (Login / onboarding finish).
+- `signOut()` — clear it (dashboard sign-out button).
+- `switchRole(role)` — set active role **and** navigate to its dashboard (the switcher).
+- `setActiveRole(role)` — set active role without navigating (dashboards sync to the URL).
 
 ### Auth integration (future)
 
-The context currently runs off a **mock session** in `RoleContext.tsx`:
-
-```ts
-const MOCK_SESSION = {
-  isLoggedIn: false,
-  availableRoles: ["Teacher", "Parent", "Student"],
-  defaultRole: "Teacher",
-};
-```
-
-When real auth lands:
-1. Replace `MOCK_SESSION` with the actual session/user object from your auth provider.
-2. `availableRoles` comes from the user's account (chosen during sign-up).
-3. `isLoggedIn` reflects authenticated state.
-4. Consider persisting `activeRole` to session/`localStorage` so it survives page refreshes.
-
-To preview the logged-in header locally, flip `isLoggedIn: true` in the mock session.
+The demo `Login` calls `signIn(SIGNUP_ROLE_IDS, chosenRole)` — i.e. the shared demo account
+is granted **all five roles** so the switcher is fully exercisable. When real auth lands (M8):
+1. Replace the demo block with the real auth call.
+2. Pass the user's actual `availableRoles` (from their account) into `signIn`.
+3. Guard dashboard routes so a user can't reach a dashboard for a role they don't hold
+   (the demo currently grants every role, so no guard exists yet).
 
 ---
 
@@ -668,6 +712,34 @@ Replace the `handleFinish` body in `RoleStep.tsx` with a POST to the learning pr
 
 ---
 
+## Feature: In-course Assistant
+
+### What it is
+
+A floating AI assistant for students — a corner button (FAB) that's available on **every** student screen, not a page of its own. It nudges the student when they enter new material, and opens a compact chat pop-up for questions, explanations, and examples while they work through a lesson. It replaced the old standalone `/student/chat` page.
+
+### Key behaviours
+
+- **Always available, never in the way** — mounted once in `StudentLayout`; collapses to a single button.
+- **Context-aware** — knows the current course/module. `ModuleViewer` and `CourseDetail` publish their topic via `useSetAssistantTopic(...)`; the assistant's greeting, nudge copy, and answers reference it.
+- **Nudges** — when the student opens new material, a small prompt bubble + a pulse ring appear ("Need a hand with '<module>'?"), auto-dismissing after a few seconds.
+- **Stays on topic** — if a question is off-topic, the assistant gently steers back to the active course instead of answering. This is the product rule: the assistant is a study tool pinned to the material.
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `context/AssistantContext.tsx` | `AssistantProvider`, `useAssistant`, `useSetAssistantTopic(topic)` — holds the current `{ courseId, courseTitle, subject, avatarName, moduleTitle? }` |
+| `lib/assistant.ts` | `generateAssistantReply`, `isOffTopic`, `assistantGreeting` — the mock brain + on-topic guardrail |
+| `components/student/assistant/AssistantWidget.tsx` | The FAB, nudge bubble, and chat pop-up (reuses `ChatBubble`) |
+| `pages/student/StudentLayout.tsx` | Wraps the dashboard in `AssistantProvider` and renders the widget |
+
+### Backend integration (future — M9)
+
+Replace `generateAssistantReply` in `lib/assistant.ts` with a call to the chatbot API (Claude, streamed). The on-topic constraint moves into a **system prompt** that pins the model to the active course/module (the current `isOffTopic` heuristic is a stand-in for that guardrail). Topic context is already available — pass `AssistantContext`'s `topic` straight into the request.
+
+---
+
 ## Feature: Dashboard Shell
 
 ### Files
@@ -688,23 +760,55 @@ Per-role nav items live inside each `<Role>Layout.tsx` — easy to update withou
 
 ---
 
-## Mock data (M4 + M5 scaffolds)
+## Data layer (the mock-data firewall)
 
-`lib/mockData.ts` is the single source of truth for everything the dashboards read while we wait on the backend (M9–M11). Exports:
+Because the backend is landing soon, data access goes through a **single seam** so mock data never sprawls across screens and the swap to real APIs is mechanical.
 
-| Export | Type | Used by |
-|---|---|---|
-| `COURSES` | `Course[]` | Student home, catalogue, my courses, course detail, progress |
-| `SAMPLE_QUIZ` | `QuizQuestion[]` | Student quiz + results |
-| `BADGES` | `Badge[]` | Student progress |
-| `CHILDREN` | `ChildOverview[]` | Parent home |
-| `AVATARS` | `AvatarOption[]` | Student avatar store, teacher avatar selection |
+```
+lib/api/
+├── client.ts      # fetch wrapper (VITE_API_URL), USE_MOCKS flag, mockResolve() with latency
+├── resources.ts   # fetchCourses(), fetchChild(id), … — the ONLY file that imports mockData
+└── hooks.ts       # useCourses(), useChildren(), … → { data, loading, error }
+lib/mockData.ts    # fixtures only (Course, QuizQuestion, Badge, ChildOverview, AvatarOption)
+```
 
-When wiring real APIs, replace each consumer's `import { COURSES } from "../../lib/mockData"` with a fetch hook — keep the same shape and the screens won't need restructuring.
+**Rules:**
+- Screens import from `lib/api/hooks` (or `resources` for one-off calls). **Never import `mockData` directly in a screen.**
+- `USE_MOCKS` is `true` whenever `VITE_API_URL` is unset, so the app runs fully on fixtures today — with real loading/error/empty states exercised via `mockResolve`'s simulated latency.
+- Fixtures map: `COURSES` (student screens), `SAMPLE_QUIZ` (quiz + results), `BADGES` (progress), `CHILDREN` / `CHILD_DETAILS` (parent overview + detail/visibility), `NOTIFICATIONS` (shared notification centre), `CLASSES` / `TEACHERS` (admin overview), `AVATARS` (avatar store + teacher avatars).
+- Hooks: `useCourses`, `useCourse`, `useQuiz`, `useBadges`, `useChildren`, `useChild`, `useChildDetail`, `useCourseVisibility`, `useNotifications`, `useClasses`, `useTeachers`, `useAvatars`.
+
+**Wiring the backend (M8–M11):** set `VITE_API_URL`, then for each `fetch*` in `resources.ts` delete the mock branch so only the `apiGet`/`apiSend` path remains. When all are swapped, delete `mockData.ts`. No screen changes.
+
+> Migration status: all **M6 (parent)** and **M7 (admin)** screens read through the seam. Pre-seam **student/teacher** screens still import `mockData` (or hold inline mock, e.g. `TeacherClasses` `ROSTER`, `CourseDetail`/`ModuleViewer` module lists) and are being migrated onto hooks incrementally.
 
 ---
 
 ## Progress Log
+
+### 2026-06-11 (later 2) — M6 + M7 complete
+- **M6 Parent dashboard built** — `ChildDetail` (stat cards + quiz-score line chart + weekly-activity bar chart via the existing `AnalyticsChart`, plus active-course list), `CourseVisibility` (per-child assigned courses with a module-status grid), and notifications via the shared `NotificationCenter`. Replaced the `ParentPlaceholder` stubs (file deleted).
+- **M7 Admin dashboard built** — `AdminHome` (stat cards + classes table + teachers table) replacing the Construction placeholder, and `SchoolOnboarding` (logo upload, institution name, subscription-plan picker).
+- **Shared screens** — `NotificationCenter` (filter by type + mark-as-read) and `SettingsProfile` (avatar/name/password/notification prefs), both used by parent and admin. Added `ErrorBoundary` as the router error element (friendly 404 + render-error screen) and a **user-menu dropdown** in the dashboard top nav (Settings + Sign out).
+- **Data seam extended** — new fixtures (`CHILD_DETAILS`, `NOTIFICATIONS`, `CLASSES`, `TEACHERS`) + fetchers + hooks (`useChildDetail`, `useCourseVisibility`, `useNotifications`, `useClasses`, `useTeachers`). All new screens read through hooks — no new inline mock data. `vite build` green (2735 modules).
+
+### 2026-06-11 (later)
+- **Avatar chat → floating in-course assistant** — replaced the standalone `/student/chat` page with a persistent pop-up assistant (`components/student/assistant/AssistantWidget.tsx`) mounted once in `StudentLayout`. It sits as a corner button, nudges the student when they enter new material, and opens a compact chat. Context (current course/module) flows through `AssistantContext` — `ModuleViewer` and `CourseDetail` publish their topic via `useSetAssistantTopic`. The reply logic + on-topic guardrail live in `lib/assistant.ts` (mock now; swaps for the Claude chatbot API in M9, where the on-topic rule becomes a system prompt). Removed the "Avatar chat" sidebar nav item, the `/student/chat` route, and `pages/student/Chat.tsx` (the `ChatBubble` reusable is retained). See **Feature: In-course Assistant**.
+
+### 2026-06-11
+- **Role switching fixed (multi-role accounts)** — previously the switcher lived only in the marketing Header and the dashboards had no provider at all, so once inside a dashboard you couldn't change roles without logging out. Fixes:
+  - `RoleProvider` hoisted to the router root via new `SessionRoot.tsx` — role state is now shared across the marketing site and every dashboard route tree.
+  - Session is **localStorage-backed** (`personalearn.session`) so active/available roles survive the full reloads that happen when crossing route trees.
+  - `RoleSwitcher` added to the `DashboardLayout` top nav; switching a role navigates to that role's dashboard (`switchRole`).
+  - Demo `Login` now calls `signIn` with **all 5 roles**, so the personaLearn demo account can flip between Student/Teacher/Parent/Admin/Creator freely. Onboarding finish also establishes a session. Sign-out now clears it.
+  - Deduped `ROLE_DESTINATIONS` (was copied in `Login.tsx` + `RoleStep.tsx`) into `RoleContext.tsx`. `vite build` green.
+
+### 2026-06-10
+- **Tracker reconciled with code** — M6 (Parent) and M7 (Admin) were marked "scaffolded/next" but are **shell only**: `ParentHome` is the lone real parent screen, and every `/admin` route renders a Construction placeholder. Status banner corrected. M8–M11 (integration) are blocked on the backend.
+- **Data-access seam added** (`lib/api/`) — `client.ts` (fetch wrapper + `USE_MOCKS` + `mockResolve`), `resources.ts` (per-resource fetchers; the only file importing `mockData`), `hooks.ts` (`useCourses`/`useChildren`/… returning `{ data, loading, error }`). Caps mock-data sprawl ahead of the backend and makes M8–M11 a per-endpoint body swap rather than a screen rewrite. See **Data layer**.
+- **ParentHome migrated to the seam** — now reads `useChildren()` with skeleton/error/empty states instead of importing `CHILDREN`. Serves as the template for M6/M7 screens. `vite build` green.
+- **Homepage hero — rotating taglines** (`Home.tsx`) — added a `HERO_TAGLINES` rotator (Messi coaching, learn from your favourite professor, WFH homework help, become a creator, "teach your way, learn your way") that cross-fades every 3.5s under the static headline via `AnimatePresence`.
+- **Curriculum Store card redesign** (`TrendingCourses.tsx`) — course cards now show teacher attribution (with a hover tooltip for years teaching), star rating, price, and an animated completion-rate bar, plus a "Personalize this course" CTA. Card layout switched to a flex column so CTAs align across the grid. *Note: this card data is still inline demo content in the component — fold into the data seam (`AVATARS`/`COURSES` shapes) before backend wiring so it doesn't drift.*
 
 ### 2026-05-31 (later)
 - **Demo mode added to Login** — Single shared credential pair (`personalearn3@gmail.com` / `word3pass`) exported from `lib/auth.ts` as `DEMO_CREDENTIALS`. Login form now shows the credentials in a visible orange notice, includes a 5-option role picker, and routes straight to the chosen dashboard on match. Lets clients demo any role without going through signup → verify-email.

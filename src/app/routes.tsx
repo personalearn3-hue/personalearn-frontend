@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router";
+import { SessionRoot } from "./SessionRoot";
 import { Root } from "./pages/Root";
 import { Home } from "./pages/Home";
 import { Creators } from "./pages/Creators";
@@ -27,7 +28,6 @@ import { StudentModuleViewer } from "./pages/student/ModuleViewer";
 import { StudentQuiz } from "./pages/student/Quiz";
 import { StudentQuizResults } from "./pages/student/QuizResults";
 import { StudentProgress } from "./pages/student/Progress";
-import { StudentChat } from "./pages/student/Chat";
 import { StudentAvatarStore } from "./pages/student/AvatarStore";
 
 // Teacher dashboard (M5)
@@ -40,14 +40,28 @@ import { TeacherAvatars } from "./pages/teacher/Avatars";
 import { TeacherClasses } from "./pages/teacher/Classes";
 import { TeacherAnalytics } from "./pages/teacher/Analytics";
 
-// Parent + Admin shells (M6 / M7 scaffolds)
+// Parent dashboard (M6)
 import { ParentLayout } from "./pages/parent/ParentLayout";
 import { ParentHome } from "./pages/parent/ParentHome";
-import { ParentPlaceholder } from "./pages/parent/Placeholder";
+import { ParentChildDetail } from "./pages/parent/ChildDetail";
+import { ParentCourseVisibility } from "./pages/parent/CourseVisibility";
+
+// School admin (M7)
 import { AdminLayout } from "./pages/admin/AdminLayout";
 import { AdminHome } from "./pages/admin/AdminHome";
+import { SchoolOnboarding } from "./pages/admin/SchoolOnboarding";
+
+// Shared (M7)
+import { NotificationCenter } from "./components/dashboard/NotificationCenter";
+import { SettingsProfile } from "./components/dashboard/SettingsProfile";
+import { ErrorBoundary } from "./pages/ErrorBoundary";
 
 export const router = createBrowserRouter([
+  {
+    // Session boundary — RoleProvider wraps every route (marketing + all dashboards)
+    Component: SessionRoot,
+    ErrorBoundary: ErrorBoundary,
+    children: [
   // Auth routes — standalone, no Header/Footer
   { path: "/login", Component: Login },
   { path: "/signup", Component: Signup },
@@ -80,7 +94,6 @@ export const router = createBrowserRouter([
       { path: "quiz/results", Component: StudentQuizResults },
       { path: "quiz/:courseId", Component: StudentQuiz },
       { path: "progress", Component: StudentProgress },
-      { path: "chat", Component: StudentChat },
       { path: "avatars", Component: StudentAvatarStore },
     ],
   },
@@ -100,35 +113,36 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // Parent dashboard (scaffold — fleshed out in M6)
+  // Parent dashboard (M6)
   {
     path: "/parent",
     Component: ParentLayout,
     children: [
       { index: true, Component: ParentHome },
-      {
-        path: "child/:childId",
-        element: <ParentPlaceholder title="Child progress" subtitle="Detailed view ships in M6." />,
-      },
-      {
-        path: "courses",
-        element: <ParentPlaceholder title="Course visibility" subtitle="Detailed view ships in M6." />,
-      },
+      { path: "child/:childId", Component: ParentChildDetail },
+      { path: "courses", Component: ParentCourseVisibility },
       {
         path: "notifications",
-        element: <ParentPlaceholder title="Notifications" subtitle="Detailed view ships in M6." />,
+        element: (
+          <NotificationCenter
+            title="Notifications & reports"
+            subtitle="Weekly digests and alerts for your children."
+          />
+        ),
       },
+      { path: "settings", element: <SettingsProfile defaultName="Mrs Eze" /> },
     ],
   },
 
-  // School admin (scaffold — fleshed out in M7)
+  // School admin (M7)
   {
     path: "/admin",
     Component: AdminLayout,
     children: [
       { index: true, Component: AdminHome },
-      { path: "school", Component: AdminHome },
-      { path: "settings", Component: AdminHome },
+      { path: "school", Component: SchoolOnboarding },
+      { path: "notifications", element: <NotificationCenter /> },
+      { path: "settings", element: <SettingsProfile defaultName="Mrs Bello" /> },
     ],
   },
 
@@ -141,6 +155,8 @@ export const router = createBrowserRouter([
       { path: "creators", Component: Creators },
       { path: "about", Component: About },
       { path: "*", Component: NotFound },
+    ],
+  },
     ],
   },
 ]);

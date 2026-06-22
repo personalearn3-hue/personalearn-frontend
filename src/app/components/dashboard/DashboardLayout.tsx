@@ -1,7 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
-import { Bell, LogOut, Menu, Search, X, type LucideIcon } from "lucide-react";
-import { ROLE_CONFIGS, type RoleId } from "../../context/RoleContext";
+import { Bell, ChevronDown, LogOut, Menu, Search, Settings, X, type LucideIcon } from "lucide-react";
+import { ROLE_CONFIGS, useRole, type RoleId } from "../../context/RoleContext";
+import { RoleSwitcher } from "../RoleSwitcher";
+
+// Roles that have a settings route today (others omit the link to avoid a 404).
+const SETTINGS_PATHS: Partial<Record<RoleId, string>> = {
+  Parent: "/parent/settings",
+  Admin: "/admin/settings",
+};
 
 export interface NavItem {
   to: string;
@@ -18,8 +25,19 @@ interface Props {
 
 export function DashboardLayout({ role, navItems, userName = "You" }: Props) {
   const navigate = useNavigate();
+  const { setActiveRole, signOut } = useRole();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const config = ROLE_CONFIGS[role];
+
+  // Keep the session's active role in sync with the dashboard being viewed, so the
+  // role switcher highlights correctly even on direct navigation or page refresh.
+  useEffect(() => {
+    setActiveRole(role);
+  }, [role, setActiveRole]);
+
+  function handleSignOut() {
+    signOut();
+    navigate("/login");
+  }
 
   return (
     <div className="min-h-screen flex bg-gray-50 dark:bg-gray-950">
@@ -79,6 +97,7 @@ export function DashboardLayout({ role, navItems, userName = "You" }: Props) {
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
+            <RoleSwitcher />
             <button
               className="relative p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               aria-label="Notifications"
@@ -86,25 +105,13 @@ export function DashboardLayout({ role, navItems, userName = "You" }: Props) {
               <Bell className="h-5 w-5" />
               <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-orange-500" />
             </button>
-            <div className="flex items-center gap-2 pl-3 ml-1 border-l border-gray-200 dark:border-gray-800">
-              <div
-                className={`h-8 w-8 rounded-full bg-gradient-to-br ${config.gradient} flex items-center justify-center text-white text-sm font-semibold`}
-              >
-                {userName.charAt(0)}
-              </div>
-              <div className="hidden sm:block leading-tight">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  {userName}
-                </p>
-                <p className="text-xs text-gray-500">{config.label}</p>
-              </div>
-              <button
-                onClick={() => navigate("/login")}
-                className="ml-2 p-2 rounded-lg text-gray-500 hover:text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                aria-label="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+            <div className="pl-3 ml-1 border-l border-gray-200 dark:border-gray-800">
+              <UserMenu
+                role={role}
+                userName={userName}
+                settingsPath={SETTINGS_PATHS[role]}
+                onSignOut={handleSignOut}
+              />
             </div>
           </div>
         </header>
@@ -176,5 +183,84 @@ function SidebarContent({
         </Link>
       </div>
     </>
+  );
+}
+
+function UserMenu({
+  role,
+  userName,
+  settingsPath,
+  onSignOut,
+}: {
+  role: RoleId;
+  userName: string;
+  settingsPath?: string;
+  onSignOut: () => void;
+}) {
+  const config = ROLE_CONFIGS[role];
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-2 rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        <div
+          className={`h-8 w-8 rounded-full bg-gradient-to-br ${config.gradient} flex items-center justify-center text-white text-sm font-semibold`}
+        >
+          {userName.charAt(0)}
+        </div>
+        <div className="hidden sm:block leading-tight text-left">
+          <p className="text-sm font-medium text-gray-900 dark:text-white">{userName}</p>
+          <p className="text-xs text-gray-500">{config.label}</p>
+        </div>
+        <ChevronDown
+          className={`h-4 w-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 py-1.5 z-50"
+        >
+          {settingsPath && (
+            <Link
+              to={settingsPath}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
+              <Settings className="h-4 w-4" />
+              Settings
+            </Link>
+          )}
+          <button
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onSignOut();
+            }}
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-gray-50 dark:hover:bg-gray-800"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

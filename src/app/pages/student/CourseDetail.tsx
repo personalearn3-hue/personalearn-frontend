@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, Lock, Play } from "lucide-react";
 import { PageHeader } from "../../components/dashboard/PageHeader";
 import { ProgressBar } from "../../components/student/ProgressBar";
 import { COURSES } from "../../lib/mockData";
+import { useSetAssistantTopic } from "../../context/AssistantContext";
 
 const MODULES = Array.from({ length: 8 }).map((_, i) => ({
   id: `m${i + 1}`,
@@ -23,6 +24,13 @@ const MODULES = Array.from({ length: 8 }).map((_, i) => ({
 export function StudentCourseDetail() {
   const { courseId } = useParams();
   const course = COURSES.find((c) => c.id === courseId) ?? COURSES[0];
+
+  useSetAssistantTopic({
+    courseId: course.id,
+    courseTitle: course.title,
+    subject: course.subject,
+    avatarName: course.avatar,
+  });
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-5xl mx-auto">

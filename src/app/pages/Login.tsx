@@ -9,20 +9,12 @@ import {
   loginSchema,
   SIGNUP_ROLE_IDS,
   type LoginValues,
-  type SignupRoleId,
 } from "../lib/auth";
-import { ROLE_CONFIGS } from "../context/RoleContext";
-
-const ROLE_DESTINATIONS: Record<SignupRoleId, string> = {
-  Student: "/student",
-  Teacher: "/teacher",
-  Parent: "/parent",
-  Admin: "/admin",
-  Creator: "/teacher",
-};
+import { ROLE_CONFIGS, ROLE_DESTINATIONS, useRole, type RoleId } from "../context/RoleContext";
 
 export function Login() {
   const navigate = useNavigate();
+  const { signIn } = useRole();
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -49,6 +41,9 @@ export function Login() {
     const passwordMatches = values.password === DEMO_CREDENTIALS.password;
 
     if (emailMatches && passwordMatches) {
+      // Demo account holds every role so the role switcher can be exercised.
+      // Real auth (M8) will derive availableRoles from the user's account.
+      signIn(SIGNUP_ROLE_IDS as readonly RoleId[] as RoleId[], values.role);
       navigate(ROLE_DESTINATIONS[values.role]);
       return;
     }

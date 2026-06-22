@@ -1,5 +1,6 @@
 import { Search, Heart, GraduationCap, Star } from "lucide-react";
-import { motion } from "motion/react";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { PersonaShowcase } from "../components/PersonaShowcase";
 import { TrendingCourses } from "../components/TrendingCourses";
 import { LearningFormats } from "../components/LearningFormats";
@@ -8,7 +9,24 @@ import { Testimonials } from "../components/Testimonials";
 import { HowItWorks } from "../components/HowItWorks";
 import { FAQSection } from "../components/FAQSection";
 
+const HERO_TAGLINES = [
+  "Imagine Lionel Messi coaching your child's first soccer lesson.",
+  "Learn any course from the professor who inspires you most.",
+  "Working from home? Let PersonaLearn AI guide your child through homework.",
+  "Become a creator — build your own AI avatar and earn real income.",
+  "Teach your way, learn your way.",
+];
+
 export function Home() {
+  const [taglineIndex, setTaglineIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTaglineIndex((prev) => (prev + 1) % HERO_TAGLINES.length);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <>
       {/* Hero */}
@@ -23,9 +41,24 @@ export function Home() {
               Choose who<br />teaches you.
             </h1>
 
-            <p className="text-xl text-gray-500 mb-10 max-w-xl mx-auto">
+            <p className="text-lg text-gray-500 mb-2 max-w-xl mx-auto">
               Learn anything from the people who inspire you most.
             </p>
+
+            <div className="h-12 mb-10 flex items-center justify-center">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={taglineIndex}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.4 }}
+                  className="text-base text-gray-400 max-w-xl mx-auto"
+                >
+                  {HERO_TAGLINES[taglineIndex]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
 
             {/* Search Bar */}
             <div className="flex items-center bg-white rounded-full shadow-md border border-gray-200 overflow-hidden max-w-2xl mx-auto mb-10">
