@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useRole, ROLE_CONFIGS } from "../context/RoleContext";
 
 export function RoleSwitcher() {
-  const { activeRole, availableRoles, setActiveRole } = useRole();
+  const { activeRole, availableRoles, switchRole } = useRole();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -45,7 +45,7 @@ export function RoleSwitcher() {
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 mt-2 w-44 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-50"
+          className="absolute right-0 mt-2 w-44 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 py-1.5 z-50"
         >
           {availableRoles.map((roleId) => {
             const role = ROLE_CONFIGS[roleId];
@@ -58,11 +58,13 @@ export function RoleSwitcher() {
                 role="option"
                 aria-selected={isActive}
                 onClick={() => {
-                  setActiveRole(roleId);
+                  switchRole(roleId);
                   setOpen(false);
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 ${
-                  isActive ? "text-gray-900" : "text-gray-600"
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-gray-800 ${
+                  isActive
+                    ? "text-gray-900 dark:text-white"
+                    : "text-gray-600 dark:text-gray-300"
                 }`}
               >
                 <div

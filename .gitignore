@@ -44,8 +44,8 @@ desktop.ini
 *.sln
 *.sw?
 
-# Docker
-.dockerignore
-
 # Coverage
 coverage/
+
+# Project guidelines (local only)
+guidelines/
