@@ -1,0 +1,10 @@
+{
+  // Root config: delegates to the app and node sub-projects so the editor and
+  // `tsc` resolve each with the right lib/types. See tsconfig.app.json (browser
+  // code under src/) and tsconfig.node.json (vite.config.ts, runs in Node).
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

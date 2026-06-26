@@ -16,7 +16,7 @@ export function OnboardingLayout() {
   const currentIndex = Math.max(
     0,
     ONBOARDING_STEPS.findIndex((s) =>
-      s.end ? location.pathname === s.path : location.pathname.startsWith(s.path)
+      "end" in s && s.end ? location.pathname === s.path : location.pathname.startsWith(s.path)
     )
   );
   const progress = ((currentIndex + 1) / ONBOARDING_STEPS.length) * 100;
