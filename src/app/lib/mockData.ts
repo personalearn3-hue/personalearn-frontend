@@ -1,16 +1,35 @@
-// Mock data for dashboard scaffolds. Replace with API calls in M9–M11.
+// Mock fixtures for dashboard scaffolds. Replace with API calls in M9–M11.
+//
+// Types now live in the schema layer (single source of truth). They're imported
+// here to type the fixtures and re-exported so existing `from "lib/mockData"`
+// imports keep working unchanged.
 
-export interface Course {
-  id: string;
-  title: string;
-  subject: string;
-  avatar: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
-  modules: number;
-  durationHours: number;
-  progress: number;
-  enrolled: boolean;
-}
+import type {
+  Course,
+  QuizQuestion,
+  Badge,
+  ChildOverview,
+  ChildDetail,
+  NotificationItem,
+  ClassOverview,
+  TeacherOverview,
+  AvatarOption,
+} from "../schema";
+
+export type {
+  Course,
+  QuizQuestion,
+  Badge,
+  ChildOverview,
+  ChartPoint,
+  ChildCourse,
+  ChildDetail,
+  NotificationType,
+  NotificationItem,
+  ClassOverview,
+  TeacherOverview,
+  AvatarOption,
+} from "../schema";
 
 export const COURSES: Course[] = [
   {
@@ -81,14 +100,6 @@ export const COURSES: Course[] = [
   },
 ];
 
-export interface QuizQuestion {
-  id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  correctId: string;
-  explanation: string;
-}
-
 export const SAMPLE_QUIZ: QuizQuestion[] = [
   {
     id: "q1",
@@ -129,13 +140,6 @@ export const SAMPLE_QUIZ: QuizQuestion[] = [
   },
 ];
 
-export interface Badge {
-  id: string;
-  label: string;
-  description: string;
-  unlocked: boolean;
-}
-
 export const BADGES: Badge[] = [
   { id: "first-lesson", label: "First Lesson", description: "Completed your first lesson", unlocked: true },
   { id: "streak-7", label: "7-day Streak", description: "Practised 7 days in a row", unlocked: true },
@@ -145,46 +149,12 @@ export const BADGES: Badge[] = [
   { id: "deep-thinker", label: "Deep Thinker", description: "Watch 10h of lessons", unlocked: false },
 ];
 
-export interface ChildOverview {
-  id: string;
-  name: string;
-  grade: string;
-  activeCourses: number;
-  completion: number;
-  weeklyMinutes: number;
-}
-
 export const CHILDREN: ChildOverview[] = [
   { id: "sample", name: "Tomi", grade: "JSS2", activeCourses: 3, completion: 62, weeklyMinutes: 215 },
   { id: "ife", name: "Ife", grade: "Primary 5", activeCourses: 2, completion: 41, weeklyMinutes: 130 },
 ];
 
 // ── Parent: per-child detail + course visibility (M6) ─────────────────────────
-export interface ChartPoint {
-  label: string;
-  value: number;
-}
-
-export interface ChildCourse {
-  id: string;
-  title: string;
-  subject: string;
-  avatar: string;
-  progress: number;
-  modulesCompleted: number;
-  modulesTotal: number;
-  lastActive: string;
-}
-
-export interface ChildDetail extends ChildOverview {
-  avgQuizScore: number;
-  modulesCompleted: number;
-  modulesTotal: number;
-  quizScores: ChartPoint[]; // score timeline
-  weeklyActivity: ChartPoint[]; // minutes on platform per day
-  courses: ChildCourse[];
-}
-
 export const CHILD_DETAILS: Record<string, ChildDetail> = {
   sample: {
     id: "sample",
@@ -254,17 +224,6 @@ export const CHILD_DETAILS: Record<string, ChildDetail> = {
 };
 
 // ── Notifications (shared notification centre — M7) ────────────────────────────
-export type NotificationType = "progress" | "alert" | "message" | "system";
-
-export interface NotificationItem {
-  id: string;
-  type: NotificationType;
-  title: string;
-  body: string;
-  time: string;
-  read: boolean;
-}
-
 export const NOTIFICATIONS: NotificationItem[] = [
   { id: "n1", type: "progress", title: "Tomi finished a module", body: "Completed “Worked examples” in Calculus, simplified.", time: "2h ago", read: false },
   { id: "n2", type: "alert", title: "Quiz score dropped", body: "Ife scored 48% on the latest Chemistry quiz — below their average.", time: "5h ago", read: false },
@@ -275,24 +234,6 @@ export const NOTIFICATIONS: NotificationItem[] = [
 ];
 
 // ── School admin: classes + teachers (M7) ──────────────────────────────────────
-export interface ClassOverview {
-  id: string;
-  name: string;
-  subject: string;
-  teacher: string;
-  students: number;
-  avgProgress: number;
-}
-
-export interface TeacherOverview {
-  id: string;
-  name: string;
-  email: string;
-  subjects: string[];
-  classes: number;
-  students: number;
-}
-
 export const CLASSES: ClassOverview[] = [
   { id: "c1", name: "JSS2 Mathematics", subject: "Mathematics", teacher: "Prof. Adetayo", students: 32, avgProgress: 64 },
   { id: "c2", name: "SSS1 Physics", subject: "Physics", teacher: "Dr. Okonkwo", students: 28, avgProgress: 47 },
@@ -307,14 +248,6 @@ export const TEACHERS: TeacherOverview[] = [
   { id: "t4", name: "Ms. Aminata", email: "aminata@school.edu", subjects: ["Literature"], classes: 1, students: 30 },
   { id: "t5", name: "Dr. Eze", email: "eze@school.edu", subjects: ["Economics"], classes: 1, students: 26 },
 ];
-
-export interface AvatarOption {
-  id: string;
-  name: string;
-  bio: string;
-  subjects: string[];
-  gradient: string;
-}
 
 export const AVATARS: AvatarOption[] = [
   { id: "adetayo", name: "Prof. Adetayo", bio: "Maths and physics, 20+ years", subjects: ["Maths", "Physics"], gradient: "from-orange-500 to-pink-600" },
