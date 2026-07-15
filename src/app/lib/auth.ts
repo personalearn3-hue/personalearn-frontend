@@ -1,12 +1,16 @@
 import { z } from "zod";
+import { SIGNUP_ROLE_IDS, type SignupRoleId } from "../schema/auth";
 
 // ── Shared auth form schemas ──────────────────────────────────────────────────
-// Single source of truth for client-side validation on every auth screen.
+// Single source of truth for client-side *validation* on every auth screen.
 // Each screen pairs its schema with React Hook Form via @hookform/resolvers.
+//
+// Roles live in schema/auth.ts (shared with API payloads). Re-exported here so
+// existing `import { SIGNUP_ROLE_IDS } from "lib/auth"` call sites keep working.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SIGNUP_ROLE_IDS = ["Student", "Teacher", "Parent", "Admin", "Creator"] as const;
-export type SignupRoleId = (typeof SIGNUP_ROLE_IDS)[number];
+export { SIGNUP_ROLE_IDS };
+export type { SignupRoleId };
 
 // ── DEMO MODE ─────────────────────────────────────────────────────────────────
 // Single shared credential pair for client demos until real auth lands (M8).

@@ -4,13 +4,10 @@ import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Info, Sparkles } from "lucide-react";
-import {
-  DEMO_CREDENTIALS,
-  loginSchema,
-  SIGNUP_ROLE_IDS,
-  type LoginValues,
-} from "../lib/auth";
+import { DEMO_CREDENTIALS, loginSchema, SIGNUP_ROLE_IDS, type LoginValues } from "../lib/auth";
 import { ROLE_CONFIGS, ROLE_DESTINATIONS, useRole, type RoleId } from "../context/RoleContext";
+import { loginUser } from "../lib/api/resources/auth";
+import { setToken, USE_MOCKS } from "../lib/api/client";
 
 export function Login() {
   const navigate = useNavigate();
@@ -33,24 +30,29 @@ export function Login() {
   async function onSubmit(values: LoginValues) {
     setFormError("");
 
-    // DEMO MODE: accept the shared demo credentials and route straight to the
-    // chosen role's dashboard. Remove once real auth is wired (M8).
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    const emailMatches =
-      values.email.trim().toLowerCase() === DEMO_CREDENTIALS.email;
-    const passwordMatches = values.password === DEMO_CREDENTIALS.password;
-
-    if (emailMatches && passwordMatches) {
-      // Demo account holds every role so the role switcher can be exercised.
-      // Real auth (M8) will derive availableRoles from the user's account.
-      signIn(SIGNUP_ROLE_IDS as readonly RoleId[] as RoleId[], values.role);
-      navigate(ROLE_DESTINATIONS[values.role]);
+    if (USE_MOCKS) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      if (
+        values.email.trim().toLowerCase() === DEMO_CREDENTIALS.email &&
+        values.password === DEMO_CREDENTIALS.password
+      ) {
+        signIn(SIGNUP_ROLE_IDS as readonly RoleId[] as RoleId[], values.role);
+        navigate(ROLE_DESTINATIONS[values.role]);
+      } else {
+        setFormError("Those credentials don't match the demo account. Use the credentials shown above.");
+      }
       return;
     }
 
-    setFormError(
-      "Those credentials don't match the demo account. Use the credentials shown above."
-    );
+    try {
+      const response = await loginUser({ email: values.email, password: values.password });
+      setToken(response.data.token);
+      const role = (response.data.user.role.charAt(0).toUpperCase() + response.data.user.role.slice(1)) as RoleId;
+      signIn([role], role);
+      navigate(ROLE_DESTINATIONS[role]);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
   }
 
   const fieldClass = (hasError: boolean) =>
@@ -133,9 +135,7 @@ export function Login() {
             <div className="flex items-start gap-2">
               <Info className="h-4 w-4 text-orange-600 mt-0.5 shrink-0" />
               <div className="text-sm">
-                <p className="font-medium text-orange-900 dark:text-orange-200">
-                  Demo credentials
-                </p>
+                <p className="font-medium text-orange-900 dark:text-orange-200">Demo credentials</p>
                 <p className="text-orange-800/90 dark:text-orange-200/80 mt-1">
                   Email: <span className="font-mono">{DEMO_CREDENTIALS.email}</span>
                   <br />
@@ -154,47 +154,31 @@ export function Login() {
               <legend className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                 Sign in as…
               </legend>
-              <div
-                className="grid grid-cols-2 md:grid-cols-3 gap-2.5"
-                aria-invalid={!!errors.role}
-              >
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5" aria-invalid={!!errors.role}>
                 {SIGNUP_ROLE_IDS.map((roleId) => {
                   const config = ROLE_CONFIGS[roleId];
                   const Icon = config.Icon;
                   const isSelected = selectedRole === roleId;
                   return (
                     <label key={roleId} className="relative cursor-pointer">
-                      <input
-                        type="radio"
-                        value={roleId}
-                        {...register("role")}
-                        className="sr-only peer"
-                      />
-                      <div
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 transition-all
-                          peer-focus-visible:ring-2 peer-focus-visible:ring-orange-400 peer-focus-visible:border-orange-400
-                          ${
-                            isSelected
-                              ? "border-orange-500 bg-orange-50 dark:bg-orange-500/10 dark:border-orange-400"
-                              : "border-gray-200 dark:border-gray-700 hover:border-orange-300 dark:hover:border-orange-500/60 bg-gray-50 dark:bg-gray-900"
-                          }`}
+                      <input type="radio" value={roleId} {...register("role")} className="sr-only peer" />
+                      <div className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 transition-all
+                        peer-focus-visible:ring-2 peer-focus-visible:ring-orange-400 peer-focus-visible:border-orange-400
+                        ${isSelected
+                          ? "border-orange-500 bg-orange-50 dark:bg-orange-500/10 dark:border-orange-400"
+                          : "border-gray-200 dark:border-gray-700 hover:border-orange-300 dark:hover:border-orange-500/60 bg-gray-50 dark:bg-gray-900"
+                        }`}
                       >
-                        <span
-                          className={`flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br text-white ${config.gradient}`}
-                        >
+                        <span className={`flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br text-white ${config.gradient}`}>
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                          {config.label}
-                        </span>
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">{config.label}</span>
                       </div>
                     </label>
                   );
                 })}
               </div>
-              {errors.role && (
-                <p className="mt-2 text-sm text-red-500">{errors.role.message}</p>
-              )}
+              {errors.role && <p className="mt-2 text-sm text-red-500">{errors.role.message}</p>}
             </fieldset>
 
             {/* Email */}
@@ -206,7 +190,7 @@ export function Login() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder={DEMO_CREDENTIALS.email}
+                placeholder="Enter your email"
                 aria-invalid={!!errors.email}
                 {...register("email")}
                 className={fieldClass(!!errors.email)}

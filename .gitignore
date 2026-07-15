@@ -49,4 +49,6 @@ coverage/
 
 # Project guidelines (local only)
 guidelines/
+
+# Claude memory (local only)
 memory/

@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
 import { signupSchema, SIGNUP_ROLE_IDS, type SignupValues } from "../lib/auth";
 import { ROLE_CONFIGS } from "../context/RoleContext";
+import { signupUser } from "../lib/api/resources/auth";
+import { setToken } from "../lib/api/client";
 
 const ROLE_DESCRIPTIONS: Record<(typeof SIGNUP_ROLE_IDS)[number], string> = {
   Student: "I want to learn from avatars",
@@ -34,16 +36,14 @@ export function Signup() {
 
   async function onSubmit(values: SignupValues) {
     setFormError("");
-
-    // TODO: Replace with real signup call. On success: create account,
-    // store token, set isLoggedIn in RoleContext.
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await signupUser(values);
+      setToken(response.data.token);
       navigate("/verify-email", {
         state: { email: values.email, role: values.role },
       });
-    } catch {
-      setFormError("Something went wrong. Please try again.");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
   }
 

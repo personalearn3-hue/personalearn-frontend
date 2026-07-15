@@ -12,6 +12,25 @@ export const API_BASE = import.meta.env.VITE_API_URL ?? "";
 /** True while no API URL is configured — the app serves mock fixtures. */
 export const USE_MOCKS = API_BASE === "";
 
+const TOKEN_KEY = "personalearn.token";
+
+export function getToken(): string | null {
+  return sessionStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string): void {
+  sessionStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken(): void {
+  sessionStorage.removeItem(TOKEN_KEY);
+}
+
+function authHeaders(): HeadersInit {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 const MOCK_LATENCY_MS = 350;
 
 /** Resolve a mock fixture after a short delay, deep-cloned so callers can't mutate the source. */
@@ -24,7 +43,7 @@ export function mockResolve<T>(data: T, latency = MOCK_LATENCY_MS): Promise<T> {
 export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", ...authHeaders() },
   });
   if (!res.ok) throw new Error(`GET ${path} failed (${res.status})`);
   return (await res.json()) as T;
@@ -38,9 +57,16 @@ export async function apiSend<T>(
   const res = await fetch(`${API_BASE}${path}`, {
     method,
     credentials: "include",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...authHeaders() },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`${method} ${path} failed (${res.status})`);
+  if (!res.ok) {
+    let message = `${method} ${path} failed (${res.status})`;
+    try {
+      const errBody = await res.json();
+      if (errBody?.message) message = errBody.message;
+    } catch { /* ignore parse failures */ }
+    throw new Error(message);
+  }
   return (await res.json()) as T;
 }
